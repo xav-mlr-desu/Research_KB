@@ -1,0 +1,118 @@
+# Research_KB (v2.0) — 统一跨资产量化研报与因子知识中台
+
+独立的机构级量化投研知识库，采用从第一性原理设计的 **9 轴正交 MECE 分类体系（v2.0）**，统一收纳全部微信/PDF 精读研报、`2015–2026` 十二年卖方历史研报库、`extracted_broker_factors` 券商因子卡与《因子日历 2023–2026》审计因子库。零旧分类包袱，供 `Ashare_LFT`、`Futures` 等下游项目统一对接。
+
+---
+
+## 一、库内资产规模
+
+| 资产 | 文件路径 | 规模 | 说明 |
+| :--- | :--- | ---: | :--- |
+| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,584` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
+| **Tier-1 图表核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `64` 篇 | `62` 篇开源证券微信精读 + `2` 篇华泰期货 PDF 合集精读（覆盖 4 份原件，8 篇重叠历史报告已去重合并） |
+| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,584` 篇 | `64` Tier-1 + `1` 因子日历合集 + `16,519` 历史卖方研报（自动从标题/摘要/域名补回 `2,681` 篇缺失机构名） |
+| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `3,572` 张 | `255` Tier-1 图表核验 + `2,404` 券商提取（14 张已标 `superseded_by_curated`）+ `913` 因子日历审计（含 **69** 个期货原生因子） |
+| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `255` 张 | 全量公式与图表核验 |
+| **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
+| **全景专题综述** | `syntheses/*.md` | `4` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录与 2024–2026 券商增量综述 |
+| **实证基准台账** | `catalog/empirical_benchmarks/calendar_107_orth34_l2.json` | `107` 卡 | 34 因子全栈正交 + 严苛 L2 消融结论 |
+
+---
+
+## 二、9 轴正交 MECE 分类体系（[schema/taxonomy.py](schema/taxonomy.py)）
+
+| 轴 | 字段 | 受控枚举/说明 |
+| :---: | :--- | :--- |
+| **1. 来源与机构** | `source_type` · `institution` · `institution_type` | `wechat_mp` / `broker_pdf` / `broker_archive` / `factor_calendar` / `academic_paper` / `internal_synthesis`；机构名统一归一化（券商/期货研究院/独立研究） |
+| **2. 内容体裁与精读深度** | `content_genre` · `curation_tier` | 显式区分 `deep_research` / `factor_compendium` / `overseas_digest` / `periodic_monitor` / `product_roadshow` / `macro_outlook` / `tool_news_note` 与三层深度 `tier1_chart_verified` / `tier2_structured_mined` / `tier3_catalog_abstract` |
+| **3. 标的与地域** | `market_region` · `primary_assets` · `applicable_assets` · `migration_matrix` | 纯工具维度（13 类标的：`equity`/`etf_lof`/`convertible_bond`/`rates_bond`/`credit_bond`/`futures_commodity`/`futures_index`/`futures_treasury`/`options_equity`/`options_commodity`/`fund_public_private`/`fx_crypto`/`multi_asset`）；7 个交易台迁移矩阵（`native`/`direct`/`approx_500ms`/`adapt_needed`/`blocked_l3`/`not_applicable`/`unassessed`） |
+| **4. 研究领域与策略赛道** | `research_domain` · `strategy_tracks` | 10 大领域 + 37 条受控 `snake_case` 赛道 |
+| **5. 统一跨资产经济分类** | `economic_l1` · `economic_l2` | **12 个 L1 经济家族 → 53 个 L2 子机制**（统一股票与期货，零分裂） |
+| **6. 时间频率** | `input_freq` · `holding_horizon` | 输入频率（`tick_l3` → `monthly_quarterly`/`event_irregular`）与持仓/预测周期解耦 |
+| **7. 数据依赖与复现度** | `data_tiers` · `reproducibility` | 16 类标准化数据需求层 + 复现状态 |
+| **8. 方法论** | `methodology` | 14 类（`closed_form_formula`/`statistical_econometric`/`deep_learning`/`reinforcement_learning`/`symbolic_gp_agent`/`tree_boosting`/`nlp_llm`/`graph_network` 等） |
+| **9. 实证与生命周期** | `kb_status` · `source_collection` · `empirical_status` | 严格区分 `local_oos_verified_strong` / `local_oos_verified_weak` / `local_redundant` / `local_falsified` / `impl_bug_flagged` / `blocked_data` / `broker_reported` |
+
+---
+
+## 三、下游项目调用方式
+
+### 1. Python SDK（零第三方依赖）
+```python
+import sys
+sys.path.insert(0, "/home/xav/project/Research_KB/tools")
+from kb_client import ResearchKB
+
+with ResearchKB() as kb:
+    # 1) 默认自动过滤周报/路演/工具评测，按 Tier 优先 + CJK BM25 排序
+    hits = kb.search_reports(q="聪明钱", migration_desk="futures_commodity", limit=10)
+
+    # 2) 查询原生期货因子（含因子日历 69 个期货原生因子 + Tier-1 精读）
+    fut_factors = kb.search_factors(asset="futures_commodity", limit=20)
+
+    # 3) 查询通过本地 OOS 正交强验证且有可执行 DSL 的股票因子
+    strong_dsl = kb.search_factors(empirical_status="local_oos_verified_strong", dsl_only=True)
+
+    # 4) 无缝解析旧 Ashare_LFT report_id -> 命中最优 Tier-1 精读全文
+    md = kb.read_digest("8370385")
+```
+
+### 2. CLI 查询（`tools/query.py`）
+```bash
+# 全局统计概览
+python3 /home/xav/project/Research_KB/tools/query.py --summary
+
+# 中文全文检索（默认过滤周报/路演）
+python3 /home/xav/project/Research_KB/tools/query.py --q "聪明钱" --limit 5
+
+# Futures 窗口：筛选可原生/直接/500ms 近似落地的商品期货研报
+python3 /home/xav/project/Research_KB/tools/query.py --migration-desk futures_commodity --limit 10
+
+# 检索全部期货原生因子卡片
+python3 /home/xav/project/Research_KB/tools/query.py --factors --asset futures_commodity --limit 15
+
+# 检索本地实证强且带可执行 DSL 的因子卡片
+python3 /home/xav/project/Research_KB/tools/query.py --factors --empirical-status local_oos_verified_strong --dsl-only --limit 10
+
+# 读取任意研报（支持 doc_id 或历史 report_id 别名）
+python3 /home/xav/project/Research_KB/tools/query.py --read 8370385
+```
+
+### 3. 重建与校验
+```bash
+# 新克隆仓库一键独立重建 kb.sqlite（仅依赖本仓 catalog/ 与 syntheses/，无需外部 Ashare_LFT）
+python3 /home/xav/project/Research_KB/tools/migrate_to_v2.py --rebuild-sqlite
+
+# 从上游源（Ashare_LFT + 本地 digests）幂等重跑全量统一迁移并原子重建 kb.sqlite
+python3 /home/xav/project/Research_KB/tools/migrate_to_v2.py
+
+# 全量校验（YAML / 9轴枚举 / 外键完整性 / SQLite完整性 / CJK FTS5 / 密钥卫生）
+python3 /home/xav/project/Research_KB/tools/validate_kb.py
+```
+
+---
+
+## 四、目录结构
+```text
+Research_KB/
+├── schema/                 # v2.0 9 轴 MECE 受控词表与机构归一化
+├── digests/                # 64 篇 Tier-1 图表核验精读 Markdown（v2.0 YAML frontmatter）
+├── syntheses/              # 4 篇 2015–2026 跨资产专题全景综述
+├── catalog/
+│   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）
+│   ├── reports_curated.jsonl
+│   ├── reports_unified.jsonl.gz
+│   ├── factors_curated.jsonl
+│   ├── factors_unified.jsonl.gz
+│   ├── strategy_archetypes.json
+│   ├── empirical_benchmarks/calendar_107_orth34_l2.json
+│   ├── raw_manifest.jsonl
+│   └── links_frontier.jsonl
+├── tools/
+│   ├── kb_client.py        # 零依赖 Python SDK
+│   ├── query.py            # CLI 查询入口
+│   ├── migrate_to_v2.py    # 幂等统一迁移与 SQLite 构建器
+│   ├── validate_kb.py      # 严格质量门禁校验器
+│   └── crawl_wechat_batch.py
+└── raw_sources/            # 原始 PDF 等大附件（.gitignore 忽略）
+```

@@ -1,0 +1,24 @@
+# Large raw attachments & caches stay in upstream collectors (e.g. we-mp-rss/data/)
+raw_sources/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-shm
+*.db-wal
+
+# Python / OS caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*:Zone.Identifier
+.env
+*.key
+*.pem

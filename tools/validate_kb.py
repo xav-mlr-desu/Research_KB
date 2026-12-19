@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Strict schema, referential integrity, FTS5, and secret-hygiene validator for Research_KB v2.0."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+KB_ROOT = Path(__file__).resolve().parents[1]
+if str(KB_ROOT) not in sys.path:
+    sys.path.insert(0, str(KB_ROOT))
+TOOLS_DIR = KB_ROOT / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from schema import (  # noqa: E402
+    ASSETS,
+    CONTENT_GENRES,
+    CURATION_TIERS,
+    DATA_TIERS,
+    ECONOMIC_L1,
+    ECONOMIC_L2,
+    EMPIRICAL_STATUS,
+    FACTOR_SOURCE_COLLECTIONS,
+    HOLDING_HORIZONS,
+    INPUT_FREQS,
+    INSTITUTION_TYPES,
+    KB_STATUS,
+    L2_TO_L1,
+    MARKET_REGIONS,
+    METHODOLOGIES,
+    MIGRATION_DESKS,
+    MIGRATION_VERDICTS,
+    REPRODUCIBILITY,
+    REQUIRED_FACTOR_FIELDS,
+    REQUIRED_REPORT_FIELDS,
+    RESEARCH_DOMAINS,
+    SCHEMA_VERSION,
+    SOURCE_TYPES,
+    STRATEGY_TRACKS,
+)
+from kb_client import ResearchKB  # noqa: E402
+
+SECRET_RE = re.compile(
+    r"(?i)(?:SECRET_KEY\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{12,}|"
+    r"cookie\s*[:=]\s*['\"]?(?:slave_sid|data_bizuin|bizuin)=|"
+    r"token\s*[:=]\s*['\"]?\d{8,}|"
+    r"api_key\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{16,})"
+)
+
+
+def _check_enum_list(val: Any, allowed: set[str], label: str, errors: list[str], allow_empty: bool = False) -> None:
+    if not isinstance(val, list):
+        errors.append(f"{label}: expected list, got {type(val).__name__}")
+        return
+    if not allow_empty and not val:
+        errors.append(f"{label}: empty list not allowed")
+    bad = [x for x in val if x not in allowed]
+    if bad:
+        errors.append(f"{label}: invalid values {bad}")
+
+
+def _validate_report(rec: dict[str, Any], ctx: str, errors: list[str]) -> None:
+    if str(rec.get("schema_version") or "") != SCHEMA_VERSION:
+        errors.append(f"{ctx}: schema_version={rec.get('schema_version')!r} != {SCHEMA_VERSION!r}")
+    for k in REQUIRED_REPORT_FIELDS:
+        if k not in rec:
+            errors.append(f"{ctx}: missing required field {k!r}")
+    if not str(rec.get("institution") or "").strip():
+        errors.append(f"{ctx}: empty institution")
+    for key, allowed in (
+        ("source_type", SOURCE_TYPES),
+        ("institution_type", INSTITUTION_TYPES),
+        ("content_genre", CONTENT_GENRES),
+        ("curation_tier", CURATION_TIERS),
+        ("market_region", MARKET_REGIONS),
+        ("research_domain", RESEARCH_DOMAINS),
+        ("input_freq", INPUT_FREQS),
+        ("holding_horizon", HOLDING_HORIZONS),
+        ("reproducibility", REPRODUCIBILITY),
+        ("kb_status", KB_STATUS),
+    ):
+        if rec.get(key) not in allowed:
+            errors.append(f"{ctx}: invalid {key}={rec.get(key)!r}")
+    _check_enum_list(rec.get("primary_assets"), set(ASSETS), f"{ctx}.primary_assets", errors)
+    _check_enum_list(rec.get("applicable_assets"), set(ASSETS), f"{ctx}.applicable_assets", errors)
+    _check_enum_list(
+        rec.get("strategy_tracks"),
+        set(STRATEGY_TRACKS),
+        f"{ctx}.strategy_tracks",
+        errors,
+        allow_empty=(rec.get("curation_tier") != "tier1_chart_verified"),
+    )
+    _check_enum_list(rec.get("economic_l1"), set(ECONOMIC_L1), f"{ctx}.economic_l1", errors)
+    _check_enum_list(rec.get("economic_l2"), set(ECONOMIC_L2), f"{ctx}.economic_l2", errors, allow_empty=True)
+    _check_enum_list(rec.get("data_tiers"), set(DATA_TIERS), f"{ctx}.data_tiers", errors)
+    _check_enum_list(rec.get("methodology"), set(METHODOLOGIES), f"{ctx}.methodology", errors)
+
+    mm = rec.get("migration_matrix")
+    if not isinstance(mm, dict):
+        errors.append(f"{ctx}.migration_matrix: expected dict")
+    else:
+        for desk in MIGRATION_DESKS:
+            if mm.get(desk) not in MIGRATION_VERDICTS:
+                errors.append(f"{ctx}.migration_matrix[{desk}]={mm.get(desk)!r} invalid")
+
+    if rec.get("curation_tier") == "tier1_chart_verified":
+        rel = str(rec.get("digest_rel_path") or "")
+        if not rel or not (KB_ROOT / rel).is_file():
+            errors.append(f"{ctx}: missing digest file {rel!r}")
+
+
+def main() -> int:
+    errors: list[str] = []
+    cat = KB_ROOT / "catalog"
+
+    # 1. Validate curated Markdown frontmatters
+    digests_by_id: dict[str, dict[str, Any]] = {}
+    for md_path in sorted((KB_ROOT / "digests").rglob("*.md")):
+        raw = md_path.read_text(encoding="utf-8")
+        if SECRET_RE.search(raw):
+            errors.append(f"secret hygiene failure in {md_path}")
+        if not raw.startswith("---\n"):
+            errors.append(f"{md_path}: missing YAML frontmatter")
+            continue
+        end = raw.find("\n---\n", 4)
+        if end == -1:
+            errors.append(f"{md_path}: unclosed YAML frontmatter")
+            continue
+        try:
+            fm = yaml.safe_load(raw[4:end])
+        except Exception as exc:
+            errors.append(f"{md_path}: YAML parse error: {exc}")
+            continue
+        if not isinstance(fm, dict):
+            errors.append(f"{md_path}: frontmatter not dict")
+            continue
+        doc_id = str(fm.get("doc_id") or "")
+        _validate_report(fm, f"digest:{doc_id}", errors)
+        if doc_id in digests_by_id:
+            errors.append(f"duplicate digest doc_id: {doc_id}")
+        digests_by_id[doc_id] = fm
+
+    # 2. Validate reports_curated.jsonl matches digests
+    curated_path = cat / "reports_curated.jsonl"
+    curated_rows = [json.loads(l) for l in curated_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    curated_ids = {r["doc_id"] for r in curated_rows}
+    if curated_ids != set(digests_by_id.keys()):
+        errors.append(f"reports_curated mismatch vs digests: curated={len(curated_ids)}, digests={len(digests_by_id)}")
+
+    # 3. Validate reports_unified.jsonl.gz
+    unified_reports_path = cat / "reports_unified.jsonl.gz"
+    unified_reports: list[dict[str, Any]] = []
+    seen_doc_ids: set[str] = set()
+    with gzip.open(unified_reports_path, "rt", encoding="utf-8") as fh:
+        for idx, ln in enumerate(fh, 1):
+            if not ln.strip():
+                continue
+            rec = json.loads(ln)
+            did = str(rec.get("doc_id") or "")
+            if did in seen_doc_ids:
+                errors.append(f"reports_unified dup doc_id: {did}")
+            seen_doc_ids.add(did)
+            _validate_report(rec, f"report:{did}", errors)
+            unified_reports.append(rec)
+            if len(errors) > 50:
+                break
+
+    # 4. Validate factors_unified.jsonl.gz + 100% referential integrity
+    unified_factors_path = cat / "factors_unified.jsonl.gz"
+    unified_factors: list[dict[str, Any]] = []
+    seen_fids: set[str] = set()
+    with gzip.open(unified_factors_path, "rt", encoding="utf-8") as fh:
+        for ln in fh:
+            if not ln.strip():
+                continue
+            fc = json.loads(ln)
+            fid = str(fc.get("factor_id") or "")
+            ctx = f"factor:{fid}"
+            if fid in seen_fids:
+                errors.append(f"{ctx}: duplicate factor_id")
+            seen_fids.add(fid)
+            if str(fc.get("schema_version") or "") != SCHEMA_VERSION:
+                errors.append(f"{ctx}: schema_version mismatch")
+            for k in REQUIRED_FACTOR_FIELDS:
+                if k not in fc:
+                    errors.append(f"{ctx}: missing required field {k!r}")
+            if fc.get("doc_id") not in seen_doc_ids:
+                errors.append(f"{ctx}: broken FK doc_id={fc.get('doc_id')!r}")
+            if fc.get("source_collection") not in FACTOR_SOURCE_COLLECTIONS:
+                errors.append(f"{ctx}: invalid source_collection={fc.get('source_collection')!r}")
+            if fc.get("empirical_status") not in EMPIRICAL_STATUS:
+                errors.append(f"{ctx}: invalid empirical_status={fc.get('empirical_status')!r}")
+            l1 = fc.get("economic_l1")
+            l2 = fc.get("economic_l2")
+            if l1 not in ECONOMIC_L1:
+                errors.append(f"{ctx}: invalid economic_l1={l1!r}")
+            if l2 not in ECONOMIC_L2 or L2_TO_L1.get(l2) != l1:
+                errors.append(f"{ctx}: mismatched economic_l1={l1!r} / economic_l2={l2!r}")
+            _check_enum_list(fc.get("primary_assets"), set(ASSETS), f"{ctx}.primary_assets", errors)
+            _check_enum_list(fc.get("applicable_assets"), set(ASSETS), f"{ctx}.applicable_assets", errors)
+            _check_enum_list(fc.get("data_tiers"), set(DATA_TIERS), f"{ctx}.data_tiers", errors)
+            _check_enum_list(fc.get("methodology"), set(METHODOLOGIES), f"{ctx}.methodology", errors)
+            if fc.get("input_freq") not in INPUT_FREQS:
+                errors.append(f"{ctx}: invalid input_freq={fc.get('input_freq')!r}")
+            if fc.get("holding_horizon") not in HOLDING_HORIZONS:
+                errors.append(f"{ctx}: invalid holding_horizon={fc.get('holding_horizon')!r}")
+            unified_factors.append(fc)
+            if len(errors) > 50:
+                break
+
+    # 5. Validate SQLite integrity, counts, and CJK FTS5
+    db_path = cat / "kb.sqlite"
+    if not db_path.is_file():
+        errors.append(f"missing SQLite database: {db_path}")
+    else:
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            ic = conn.execute("PRAGMA integrity_check").fetchone()[0]
+            if ic != "ok":
+                errors.append(f"SQLite integrity_check failed: {ic}")
+            n_rep = conn.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
+            n_fac = conn.execute("SELECT COUNT(*) FROM factors").fetchone()[0]
+            if n_rep != len(unified_reports):
+                errors.append(f"SQLite reports count {n_rep} != JSONL {len(unified_reports)}")
+            if n_fac != len(unified_factors):
+                errors.append(f"SQLite factors count {n_fac} != JSONL {len(unified_factors)}")
+        finally:
+            conn.close()
+
+        with ResearchKB() as kb:
+            for kw in ("聪明钱", "期限结构", "可转债"):
+                hits = kb.search_reports(q=kw, include_periodic=True, limit=3)
+                if not hits:
+                    errors.append(f"FTS5 smoke query returned 0 results for {kw!r}")
+            # Verify overlap alias resolution
+            resolved = kb.resolve_doc_id("8370385")
+            if resolved != "wx_3255612153_2247604325_1":
+                errors.append(f"alias 8370385 resolved to {resolved!r}, expected wx_3255612153_2247604325_1")
+
+    # 6. Secret hygiene on small JSON/JSONL files in catalog/
+    for p in cat.glob("*.json*"):
+        if p.name.endswith(".gz"):
+            continue
+        if SECRET_RE.search(p.read_text(encoding="utf-8")):
+            errors.append(f"secret hygiene failure in {p}")
+
+    # 7. Ensure obsolete v1 files are gone
+    for old_name in ("reports_index.jsonl", "factors_cards.jsonl"):
+        if (cat / old_name).exists():
+            errors.append(f"legacy v1 file still present: catalog/{old_name}")
+
+    if errors:
+        print(f"VALIDATION FAILED ({len(errors)} error(s)):")
+        for e in errors[:50]:
+            print(f"  - {e}")
+        return 1
+
+    print(
+        f"VALIDATION OK (v{SCHEMA_VERSION}): "
+        f"digests={len(digests_by_id)}, "
+        f"reports_unified={len(unified_reports)}, "
+        f"factors_unified={len(unified_factors)}, "
+        f"sqlite=OK, fts5_cjk=OK, secrets=CLEAN"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
