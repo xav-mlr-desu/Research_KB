@@ -564,11 +564,16 @@ def build_v2_frontmatter_for_curated(
     # Check if already v2
     is_v2 = str(fm.get("schema_version") or "") == SCHEMA_VERSION
 
-    inst, inst_type = normalize_institution(
-        raw_broker=str(fm.get("institution") or ""),
-        title=title,
-        channel=str(fm.get("source_channel") or ""),
-    )
+    raw_inst = str(fm.get("institution") or "").strip()
+    raw_type = str(fm.get("institution_type") or "").strip()
+    if is_v2 and raw_inst and raw_type in ("academic", "buy_side_quant", "independent_research"):
+        inst, inst_type = raw_inst, raw_type
+    else:
+        inst, inst_type = normalize_institution(
+            raw_broker=raw_inst,
+            title=title,
+            channel=str(fm.get("source_channel") or ""),
+        )
 
     if is_v2:
         out = dict(fm)
@@ -1493,13 +1498,19 @@ def run_migration() -> None:
     for rid, wx_id in KNOWN_OVERLAPS.items():
         wx_to_rids[wx_id].append(rid)
 
-    # 1. Upgrade 64 Tier-1 digests in-place (preserving exact Markdown body!)
+    # 1. Upgrade Tier-1 digests in-place (preserving exact Markdown body!)
     curated_reports: list[dict[str, Any]] = []
     curated_by_id: dict[str, dict[str, Any]] = {}
+    effective_overlaps: dict[str, str] = dict(KNOWN_OVERLAPS)
     for md_path in sorted(DIGESTS_DIR.rglob("*.md")):
         fm, body = parse_markdown_frontmatter(md_path)
         doc_id = str(fm["doc_id"])
         v2_fm = build_v2_frontmatter_for_curated(fm, wx_to_rids.get(doc_id, []), mined_rows)
+        # Dynamic overlap discovery from curated external_report_ids
+        for ext_rid in (v2_fm.get("external_report_ids") or []):
+            erid = str(ext_rid).strip()
+            if erid and erid not in effective_overlaps and (erid in cat_rows or erid in mined_rows):
+                effective_overlaps[erid] = doc_id
         # Re-serialize YAML cleanly and preserve body verbatim
         yaml_str = yaml.safe_dump(v2_fm, allow_unicode=True, sort_keys=False, width=1000)
         new_text = f"---\n{yaml_str}---\n{body}"
@@ -1507,14 +1518,14 @@ def run_migration() -> None:
             md_path.write_text(new_text, encoding="utf-8")
         curated_reports.append(v2_fm)
         curated_by_id[doc_id] = v2_fm
-    print(f"  Upgraded Tier-1 digests in-place: {len(curated_reports)} files")
+    print(f"  Upgraded Tier-1 digests in-place: {len(curated_reports)} files (overlaps={len(effective_overlaps)})")
 
-    # 2. Import & classify historical broker reports (minus 8 overlaps)
+    # 2. Import & classify historical broker reports (minus overlaps)
     all_hist_rids = sorted(set(cat_rows.keys()) | set(mined_rows.keys()))
     historical_reports: list[dict[str, Any]] = []
     aliases: list[tuple[str, str, str]] = []
     # Register curated self & overlap aliases
-    for rid, wx_id in KNOWN_OVERLAPS.items():
+    for rid, wx_id in effective_overlaps.items():
         aliases.append((rid, wx_id, "legacy_report_id_overlap"))
         aliases.append((f"rpt_{rid}", wx_id, "legacy_rpt_prefix_overlap"))
     for cr in curated_reports:
@@ -1524,7 +1535,7 @@ def run_migration() -> None:
     empty_before = 0
     recovered_after = 0
     for rid in all_hist_rids:
-        if rid in KNOWN_OVERLAPS:
+        if rid in effective_overlaps:
             continue
         cr = cat_rows.get(rid)
         mr = mined_rows.get(rid)
@@ -1635,8 +1646,8 @@ def run_migration() -> None:
     broker_factors: list[dict[str, Any]] = []
     for fc in bf_rows:
         rid = str(fc["report_id"])
-        is_overlap = rid in KNOWN_OVERLAPS
-        doc_id = KNOWN_OVERLAPS[rid] if is_overlap else f"rpt_{rid}"
+        is_overlap = rid in effective_overlaps
+        doc_id = effective_overlaps[rid] if is_overlap else f"rpt_{rid}"
         rep = reports_by_id.get(doc_id)
         if rep is None:
             raise ValueError(f"Referential integrity error: missing report for broker factor {fc['factor_id']} -> {doc_id}")
@@ -1778,19 +1789,21 @@ def run_migration() -> None:
 
     # 4. Copy syntheses & empirical benchmark ledger
     SYNTHESES_DIR.mkdir(parents=True, exist_ok=True)
-    syntheses_meta: list[dict[str, Any]] = []
     for fname in SYNTHESIS_FILES:
         src = ASHARE_DOC_DIR / fname
         dst = SYNTHESES_DIR / fname
-        shutil.copy2(src, dst)
-        first_line = dst.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
+        if src.is_file():
+            shutil.copy2(src, dst)
+    syntheses_meta: list[dict[str, Any]] = []
+    for p in sorted(SYNTHESES_DIR.glob("*.md")):
+        first_line = p.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
         syntheses_meta.append({
-            "synthesis_id": dst.stem.lower(),
+            "synthesis_id": p.stem.lower(),
             "title": first_line,
-            "rel_path": f"syntheses/{fname}",
-            "bytes": dst.stat().st_size,
+            "rel_path": f"syntheses/{p.name}",
+            "bytes": p.stat().st_size,
         })
-    print(f"  Copied syntheses: {len(syntheses_meta)} files")
+    print(f"  Indexed syntheses: {len(syntheses_meta)} files")
 
     BENCHMARKS_DIR.mkdir(parents=True, exist_ok=True)
     shutil.copy2(
