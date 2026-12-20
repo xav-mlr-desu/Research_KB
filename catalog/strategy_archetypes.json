@@ -213,7 +213,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 211,
-      "report_count": 320,
+      "report_count": 330,
       "broker_count": 53,
       "latest_year": "2026",
       "top_anchors": [
@@ -276,7 +276,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 199,
-      "report_count": 1453,
+      "report_count": 1457,
       "broker_count": 31,
       "latest_year": "2026",
       "top_anchors": [
@@ -528,7 +528,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 61,
-      "report_count": 111,
+      "report_count": 112,
       "broker_count": 14,
       "latest_year": "2026",
       "top_anchors": [
@@ -591,7 +591,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 34,
-      "report_count": 59,
+      "report_count": 60,
       "broker_count": 16,
       "latest_year": "2026",
       "top_anchors": [
@@ -780,7 +780,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 28,
-      "report_count": 53,
+      "report_count": 56,
       "broker_count": 15,
       "latest_year": "2026",
       "top_anchors": [
@@ -950,7 +950,7 @@
       "priority_score": 65.0,
       "dormant_warnings": [],
       "legacy_report_count": 779,
-      "report_count": 1453,
+      "report_count": 1457,
       "broker_count": 90,
       "latest_year": "2026",
       "top_anchors": [
@@ -1772,7 +1772,7 @@
         "BANK_DORMANT_NAIVE_CPPI 实证警告：A股尖底暴拉专杀滞后回撤砍仓，仓位控险须改用前瞻结构特征（如个股相关网络谱风险闸口）而非事后净值触发。"
       ],
       "legacy_report_count": 492,
-      "report_count": 595,
+      "report_count": 598,
       "broker_count": 61,
       "latest_year": "2026",
       "top_anchors": [
@@ -1900,7 +1900,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 130,
-      "report_count": 183,
+      "report_count": 184,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -1963,7 +1963,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 49,
-      "report_count": 60,
+      "report_count": 62,
       "broker_count": 20,
       "latest_year": "2026",
       "top_anchors": [
@@ -2026,7 +2026,7 @@
       "priority_score": 52.0,
       "dormant_warnings": [],
       "legacy_report_count": 20,
-      "report_count": 26,
+      "report_count": 28,
       "broker_count": 9,
       "latest_year": "2025",
       "top_anchors": [

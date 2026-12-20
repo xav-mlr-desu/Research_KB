@@ -8,11 +8,11 @@
 
 | 资产 | 文件路径 | 规模 | 说明 |
 | :--- | :--- | ---: | :--- |
-| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,640` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
-| **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `125` 篇 | `81` 开源证券微信 + `2` 华泰期货 PDF + `42` GitHub/arXiv 精读（Track A/B/C：期货 CTA、HFT/LOB 做市、方正/华泰/海通/光大/中金/广发/东吴、海外系统化与 AI/LLM 挖因子；**13 篇**重叠历史报告已去重合并） |
-| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,640` 篇 | `125` Tier-1 + `1` 因子日历合集 + `16,514` 历史卖方研报（自动补回 `2,681` 篇缺失机构名） |
-| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `3,856` 张 | `539` Tier-1 图表/代码核验 + `2,404` 券商提取（`19` 张已标 `superseded_by_curated`）+ `913` 因子日历审计（含 `69` 日历期货原生 + `197` 精读期货关联因子） |
-| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `539` 张 | 全量公式、源码与图表核验（含 GitHub/arXiv Wave G1–G3 新增 **223** 张） |
+| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,656` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
+| **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `141` 篇 | `81` 开源证券微信 + `2` 华泰期货 PDF + `58` GitHub/arXiv 精读（Wave G1–G4：期货 CTA、HFT/LOB/RL 执行/深度对冲、方正/华泰/海通/光大/中金/广发/东吴、海外系统化/风险平价与 AI/LLM 挖因子；**13 篇**重叠历史报告已去重合并） |
+| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,656` 篇 | `141` Tier-1 + `1` 因子日历合集 + `16,514` 历史卖方研报（自动补回 `2,681` 篇缺失机构名） |
+| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `3,922` 张 | `605` Tier-1 图表/代码核验 + `2,404` 券商提取（`19` 张已标 `superseded_by_curated`）+ `913` 因子日历审计 |
+| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `605` 张 | 全量公式、源码与图表核验（含 Wave G1–G4 新增 **289** 张） |
 | **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
 | **全景专题综述** | `syntheses/*.md` | `5` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录、2024–2026 券商增量综述与 **2026 GitHub/海外量化全景索引** |
 | **GitHub/arXiv 上游源清单** | `catalog/github_sources_manifest.jsonl` | `17` 项 | `16` 个已浅克隆 GitHub 仓库 + `20` 篇开放 arXiv PDF（原件存于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook） |
@@ -97,7 +97,7 @@ python3 /home/xav/project/Research_KB/tools/validate_kb.py
 ```text
 Research_KB/
 ├── schema/                 # v2.0 9 轴 MECE 受控词表与机构归一化
-├── digests/                # 125 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
+├── digests/                # 141 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
 ├── syntheses/              # 5 篇跨资产专题全景综述（含 2026 GitHub/海外量化索引）
 ├── catalog/
 │   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）
