@@ -78,7 +78,15 @@ python3 /home/xav/project/Research_KB/tools/query.py --factors --empirical-statu
 python3 /home/xav/project/Research_KB/tools/query.py --read 8370385
 ```
 
-### 3. 重建与校验
+### 4. 自适应下游接入契约（API v2.1，兼容 `schema_version="2.0"`）
+- **确定性水位线与版本指纹**：`kb.version_info()` 返回与构建路径无关的 `catalog_revision`（`kb2-<sha256[:12]>`）及 `reports_fingerprint` / `factors_fingerprint` / `desk_status_fingerprint` / `archetypes_fingerprint`（`migrate_to_v2.py` 与 `--rebuild-sqlite` 产出完全一致）。
+- **差量同步（不再硬编码总数 `== N`）**：`kb.diff_since(since_revision=..., known_factor_ids=..., known_doc_ids=..., assets=..., desk=..., migration_desk=...)` 自动返回新增因子/研报、`revision_changed` 与已去重/缺失的旧 ID。
+- **O(1) 精确查询与无截断拉取**：`kb.get_factor(factor_id, desk=...)` 直查主键；`search_factors()` / `search_reports()` 支持 `limit=None`（CLI `--limit 0`）避免隐性截断；`iter_factors()` / `iter_reports()` 提供全量迭代。
+- **按交易台隔离实证状态（防跨市场串扰）**：SQLite 内置 `factor_desk_status(factor_id, desk, empirical_status, source_project, updated_at, metrics_json)` 表（可选受控回写台账 `catalog/factor_desk_overrides.jsonl`）。`cn_equity` 保留 A 股/因子日历实证状态；`futures_commodity` / `futures_index` / `futures_treasury` / `hft_maker` 等交易台均独立从 `broker_reported` 起算，**不再继承 A 股 `blocked_data`**。
+- **SQLite 统一排序视图**：`v_factors_ranked`、`v_factor_desk_ranked`、`v_reports_ranked` 将排序规则下沉至库层，任意语言客户端无需重复维护 `ORDER BY`。
+- **v2.x“只增不破”承诺**：只增列、增枚举、增卡片，不删旧列、不改旧 `factor_id`（合并/去重走 `doc_aliases` / `superseded_by_curated`）。
+
+### 5. 重建与校验
 ```bash
 # 新克隆仓库一键独立重建 kb.sqlite（仅依赖本仓 catalog/ 与 syntheses/，无需外部 Ashare_LFT）
 python3 /home/xav/project/Research_KB/tools/migrate_to_v2.py --rebuild-sqlite

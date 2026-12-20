@@ -232,6 +232,33 @@ def main() -> int:
                 errors.append(f"SQLite reports count {n_rep} != JSONL {len(unified_reports)}")
             if n_fac != len(unified_factors):
                 errors.append(f"SQLite factors count {n_fac} != JSONL {len(unified_factors)}")
+            meta = {r[0]: r[1] for r in conn.execute("SELECT key, value FROM meta").fetchall()}
+            if meta.get("api_version") != "2.1":
+                errors.append(f"SQLite meta.api_version={meta.get('api_version')!r} != '2.1'")
+            if not str(meta.get("catalog_revision") or "").startswith("kb2-"):
+                errors.append(f"SQLite meta.catalog_revision invalid: {meta.get('catalog_revision')!r}")
+            for view_name in ("v_factors_ranked", "v_factor_desk_ranked", "v_reports_ranked"):
+                row_v = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='view' AND name=?", (view_name,)
+                ).fetchone()
+                if not row_v:
+                    errors.append(f"missing SQLite view: {view_name}")
+            n_fds = conn.execute("SELECT COUNT(*) FROM factor_desk_status").fetchone()[0]
+            if n_fds <= 0:
+                errors.append("factor_desk_status table is empty")
+            fut_blocked = conn.execute(
+                """
+                SELECT COUNT(*) FROM factor_desk_status ds
+                JOIN factors f ON f.factor_id = ds.factor_id
+                WHERE ds.desk = 'futures_commodity'
+                  AND f.source_collection = 'factor_calendar'
+                  AND ds.empirical_status = 'blocked_data'
+                """
+            ).fetchone()[0]
+            if fut_blocked != 0:
+                errors.append(
+                    f"futures_commodity factor_desk_status contaminated by {fut_blocked} A-share blocked_data rows"
+                )
         finally:
             conn.close()
 
@@ -244,6 +271,26 @@ def main() -> int:
             resolved = kb.resolve_doc_id("8370385")
             if resolved != "wx_3255612153_2247604325_1":
                 errors.append(f"alias 8370385 resolved to {resolved!r}, expected wx_3255612153_2247604325_1")
+            # Adaptive v2.1 contract smoke checks
+            ver = kb.version_info()
+            if not ver.get("catalog_revision"):
+                errors.append("version_info() missing catalog_revision")
+            f884 = kb.get_factor("CAL_0884", desk="futures_commodity")
+            if not f884 or f884.get("desk_empirical_status") != "broker_reported":
+                errors.append(
+                    f"get_factor(CAL_0884, desk=futures_commodity) expected broker_reported, got {f884 and f884.get('desk_empirical_status')!r}"
+                )
+            all_fut = kb.search_factors(asset="futures_commodity", desk="futures_commodity", limit=None)
+            if len(all_fut) < 263:
+                errors.append(f"unlimited futures_commodity search returned only {len(all_fut)} cards")
+            delta = kb.diff_since(
+                since_revision="kb2-old",
+                known_factor_ids={"CAL_0884"},
+                asset="futures_commodity",
+                desk="futures_commodity",
+            )
+            if not delta.get("has_updates") or not delta.get("revision_changed") or not delta.get("new_factor_ids"):
+                errors.append("diff_since() smoke check failed to detect revision change & delta factors")
 
     # 6. Secret hygiene on small JSON/JSONL files in catalog/
     for p in cat.glob("*.json*"):

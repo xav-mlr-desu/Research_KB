@@ -1,14 +1,23 @@
-"""Zero-dependency Python SDK for Research_KB v2.0 (9-axis MECE + CJK FTS5).
+"""Zero-dependency Python SDK for Research_KB v2.0 (API v2.1 adaptive contract).
 
-Downstream usage (Ashare_LFT / Futures / standalone scripts):
+Downstream usage (Ashare_LFT / Futures / hft_maker / standalone scripts):
     import sys
     sys.path.insert(0, "/home/xav/project/Research_KB/tools")
     from kb_client import ResearchKB
 
-    kb = ResearchKB()
-    reports = kb.search_reports(q="聪明钱", migration_desk="futures_commodity", limit=10)
-    factors = kb.search_factors(asset="futures_commodity", dsl_only=False, limit=20)
-    digest_md = kb.read_digest("8370385")  # resolves legacy report_id via doc_aliases
+    with ResearchKB() as kb:
+        ver = kb.version_info()  # deterministic catalog_revision + fingerprints
+        delta = kb.diff_since(
+            since_revision="kb2-...",
+            known_factor_ids=local_audited_ids,
+            assets=("futures_commodity", "futures_index", "futures_treasury"),
+            desk="futures_commodity",
+            migration_desk="futures_commodity",
+        )
+        fac = kb.get_factor("CAL_0884", desk="futures_commodity")
+        all_fut = kb.search_factors(asset="futures_commodity", desk="futures_commodity", limit=None)
+        reports = kb.search_reports(q="聪明钱", migration_desk="futures_commodity", limit=10)
+        digest_md = kb.read_digest("8370385")  # resolves legacy report_id via doc_aliases
 """
 
 from __future__ import annotations
@@ -16,16 +25,62 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 KB_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
 
+DESK_ALIASES: dict[str, str] = {
+    "ashare": "cn_equity",
+    "ashare_equity": "cn_equity",
+    "ashare_lft": "cn_equity",
+    "equity": "cn_equity",
+    "cn_equity": "cn_equity",
+    "futures": "futures_commodity",
+    "cta": "futures_commodity",
+    "commodity": "futures_commodity",
+    "futures_commodity": "futures_commodity",
+    "futures_index": "futures_index",
+    "index_futures": "futures_index",
+    "futures_treasury": "futures_treasury",
+    "treasury": "futures_treasury",
+    "rates": "futures_treasury",
+    "hft": "hft_maker",
+    "hft_maker": "hft_maker",
+    "etf": "etf_lof",
+    "etf_lof": "etf_lof",
+    "cbond": "convertible_bond",
+    "convertible_bond": "convertible_bond",
+    "option": "options",
+    "options": "options",
+}
+
+EMPIRICAL_RANK_SQL = (
+    "CASE {col} "
+    "  WHEN 'local_oos_verified_strong' THEN 0 "
+    "  WHEN 'local_oos_verified_weak' THEN 1 "
+    "  WHEN 'broker_reported' THEN 2 "
+    "  WHEN 'untested' THEN 3 "
+    "  WHEN 'local_redundant' THEN 4 "
+    "  WHEN 'blocked_data' THEN 5 "
+    "  WHEN 'impl_bug_flagged' THEN 6 "
+    "  WHEN 'local_falsified' THEN 7 "
+    "  ELSE 8 END"
+)
+
+
+def normalize_desk(desk: str | None) -> str | None:
+    if not desk:
+        return None
+    key = str(desk).strip().lower()
+    return DESK_ALIASES.get(key, key)
+
 
 def build_fts_query(raw_query: str) -> str:
     """Convert natural CJK/English search text into safe SQLite FTS5 phrase queries."""
-    cleaned = raw_query.replace('"', " ").replace("'", " ").strip()
+    cleaned = str(raw_query or "").replace('"', " ").replace("'", " ").strip()
     if not cleaned:
         return ""
 
@@ -42,6 +97,13 @@ def _json_array_like(val: str) -> str:
     return f'%"{val}"%'
 
 
+def _safe_int(val: Any, default: int = 0) -> int:
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default
+
+
 class ResearchKB:
     """Read-only SQLite + Markdown client over the unified Research_KB v2.0 hub."""
 
@@ -51,10 +113,16 @@ class ResearchKB:
         if not self.db_path.is_file():
             raise FileNotFoundError(
                 f"Research_KB SQLite index not found at {self.db_path}. "
-                "Run `python3 tools/migrate_to_v2.py` first."
+                "Run `python3 tools/migrate_to_v2.py --rebuild-sqlite` first."
             )
         self._conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
         self._conn.row_factory = sqlite3.Row
+        self._objects_cache: set[str] = {
+            str(r[0])
+            for r in self._conn.execute(
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+            ).fetchall()
+        }
 
     def close(self) -> None:
         self._conn.close()
@@ -64,6 +132,9 @@ class ResearchKB:
 
     def __exit__(self, *_: Any) -> None:
         self.close()
+
+    def _has_object(self, name: str) -> bool:
+        return name in self._objects_cache
 
     def _count_by(self, table: str, col: str, top_n: int | None = None) -> dict[str, int]:
         sql = f"SELECT {col}, COUNT(*) AS cnt FROM {table} GROUP BY {col} ORDER BY cnt DESC, {col} ASC"
@@ -78,11 +149,36 @@ class ResearchKB:
                 counts[item] = counts.get(item, 0) + 1
         return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
 
-    def summary(self) -> dict[str, Any]:
+    def version_info(self) -> dict[str, Any]:
+        """Return deterministic catalog revision, content fingerprints, and counts."""
         meta = {r[0]: r[1] for r in self._conn.execute("SELECT key, value FROM meta").fetchall()}
         return {
             "kb_root": str(self.kb_root),
+            "schema_version": meta.get("schema_version", "2.0"),
+            "api_version": meta.get("api_version", "2.0"),
+            "catalog_revision": meta.get("catalog_revision", ""),
+            "reports_fingerprint": meta.get("reports_fingerprint", ""),
+            "factors_fingerprint": meta.get("factors_fingerprint", ""),
+            "desk_status_fingerprint": meta.get("desk_status_fingerprint", ""),
+            "archetypes_fingerprint": meta.get("archetypes_fingerprint", ""),
+            "git_commit": meta.get("git_commit", "unknown"),
+            "built_at": meta.get("built_at", ""),
+            "reports_count": _safe_int(meta.get("reports_count")),
+            "digests_count": _safe_int(meta.get("digests_count")),
+            "factors_count": _safe_int(meta.get("factors_count")),
+            "active_factors_count": _safe_int(meta.get("active_factors_count")),
+            "desk_status_count": _safe_int(meta.get("desk_status_count")),
+            "aliases_count": _safe_int(meta.get("aliases_count")),
+            "archetypes_count": _safe_int(meta.get("archetypes_count")),
+            "syntheses_count": _safe_int(meta.get("syntheses_count")),
+        }
+
+    def summary(self) -> dict[str, Any]:
+        meta = {r[0]: r[1] for r in self._conn.execute("SELECT key, value FROM meta").fetchall()}
+        out: dict[str, Any] = {
+            "kb_root": str(self.kb_root),
             "meta": meta,
+            "version": self.version_info(),
             "reports_by_curation_tier": self._count_by("reports", "curation_tier"),
             "reports_by_content_genre": self._count_by("reports", "content_genre"),
             "reports_by_source_type": self._count_by("reports", "source_type"),
@@ -102,6 +198,15 @@ class ResearchKB:
                 self._conn.execute("SELECT COUNT(*) FROM factors WHERE superseded_by_curated = 1").fetchone()[0]
             ),
         }
+        if self._has_object("factor_desk_status"):
+            desk_counts: dict[str, dict[str, int]] = {}
+            for desk, status, cnt in self._conn.execute(
+                "SELECT desk, empirical_status, COUNT(*) FROM factor_desk_status "
+                "GROUP BY desk, empirical_status ORDER BY desk ASC, COUNT(*) DESC"
+            ).fetchall():
+                desk_counts.setdefault(str(desk), {})[str(status)] = int(cnt)
+            out["factors_by_desk_status"] = desk_counts
+        return out
 
     def resolve_doc_id(self, doc_or_alias_id: str) -> str | None:
         key = str(doc_or_alias_id or "").strip()
@@ -122,42 +227,104 @@ class ResearchKB:
         row = self._conn.execute("SELECT json_payload FROM reports WHERE doc_id = ?", (doc_id,)).fetchone()
         return json.loads(row[0]) if row else None
 
-    def read_digest(self, doc_or_alias_id: str) -> str | None:
+    def get_desk_status(self, factor_id: str, desk: str | None = None) -> list[dict[str, Any]]:
+        """Return isolated per-desk status rows for a factor_id."""
+        if not self._has_object("factor_desk_status"):
+            return []
+        fid = str(factor_id or "").strip()
+        if not fid:
+            return []
+        norm_desk = normalize_desk(desk)
+        if norm_desk:
+            rows = self._conn.execute(
+                "SELECT factor_id, desk, empirical_status, source_project, updated_at, metrics_json "
+                "FROM factor_desk_status WHERE factor_id = ? AND desk = ?",
+                (fid, norm_desk),
+            ).fetchall()
+        else:
+            rows = self._conn.execute(
+                "SELECT factor_id, desk, empirical_status, source_project, updated_at, metrics_json "
+                "FROM factor_desk_status WHERE factor_id = ? ORDER BY desk ASC",
+                (fid,),
+            ).fetchall()
+        return [
+            {
+                "factor_id": str(r[0]),
+                "desk": str(r[1]),
+                "empirical_status": str(r[2]),
+                "source_project": str(r[3]),
+                "updated_at": str(r[4]),
+                "metrics": json.loads(r[5] or "{}"),
+            }
+            for r in rows
+        ]
+
+    def get_factor(self, factor_id: str, *, desk: str | None = None) -> dict[str, Any] | None:
+        """O(1) exact factor lookup by factor_id with optional per-desk status overlay."""
+        fid = str(factor_id or "").strip()
+        if not fid:
+            return None
+        row = self._conn.execute("SELECT json_payload FROM factors WHERE factor_id = ?", (fid,)).fetchone()
+        if not row:
+            return None
+        rec = json.loads(row[0])
+        norm_desk = normalize_desk(desk)
+        if norm_desk and self._has_object("factor_desk_status"):
+            st_rows = self.get_desk_status(fid, norm_desk)
+            rec["desk"] = norm_desk
+            if st_rows:
+                rec["desk_empirical_status"] = st_rows[0]["empirical_status"]
+                rec["desk_source_project"] = st_rows[0]["source_project"]
+                rec["desk_updated_at"] = st_rows[0]["updated_at"]
+                rec["desk_metrics"] = st_rows[0]["metrics"]
+            else:
+                rec["desk_empirical_status"] = (
+                    rec.get("empirical_status") if norm_desk == "cn_equity" else "broker_reported"
+                )
+        return rec
+
+    def read_digest(self, doc_or_alias_id: str, *, max_chars: int = 0) -> str | None:
         rec = self.get_report(doc_or_alias_id)
         if not rec:
             return None
+        text: str | None = None
         rel = rec.get("digest_rel_path") or ""
         if rel:
             p = self.kb_root / rel
             if p.is_file():
-                return p.read_text(encoding="utf-8")
-        # Fallback structured view for Tier-2 / Tier-3 reports
-        linked = self.search_factors(doc_id=rec["doc_id"], include_superseded=True, limit=50)
-        lines = [
-            f"# {rec.get('title')}",
-            "",
-            f"- **doc_id**: `{rec.get('doc_id')}` | **tier**: `{rec.get('curation_tier')}` | **genre**: `{rec.get('content_genre')}`",
-            f"- **institution**: {rec.get('institution')} ({rec.get('institution_type')}) | **date**: {rec.get('report_date')}",
-            f"- **assets**: {rec.get('primary_assets')} | **domain**: `{rec.get('research_domain')}` | **tracks**: {rec.get('strategy_tracks')}",
-            f"- **economic_l1**: {rec.get('economic_l1')} | **economic_l2**: {rec.get('economic_l2')}",
-            f"- **freq/horizon**: `{rec.get('input_freq')}` -> `{rec.get('holding_horizon')}` | **data_tiers**: {rec.get('data_tiers')}",
-        ]
-        if rec.get("backtest_window"):
-            lines.append(f"- **backtest_window**: {rec['backtest_window']}")
-        if rec.get("abstract"):
-            lines += ["", "## 摘要", rec["abstract"]]
-        if rec.get("thesis"):
-            lines += ["", "## 核心论点（Thesis）", rec["thesis"]]
-        if rec.get("metrics_snippet"):
-            lines += ["", "## 关键指标片段", rec["metrics_snippet"]]
-        if linked:
-            lines += ["", f"## 关联因子卡片（{len(linked)}）"]
-            for fc in linked:
-                lines.append(
-                    f"- `{fc['factor_id']}` **{fc['title_zh']}** "
-                    f"(`{fc['economic_l1']}/{fc['economic_l2']}`, `{fc['empirical_status']}`): {fc.get('expression') or fc.get('formula_desc')}"
-                )
-        return "\n".join(lines) + "\n"
+                text = p.read_text(encoding="utf-8")
+        if text is None:
+            # Fallback structured view for Tier-2 / Tier-3 reports
+            linked = self.search_factors(doc_id=rec["doc_id"], include_superseded=True, limit=None)
+            lines = [
+                f"# {rec.get('title')}",
+                "",
+                f"- **doc_id**: `{rec.get('doc_id')}` | **tier**: `{rec.get('curation_tier')}` | **genre**: `{rec.get('content_genre')}`",
+                f"- **institution**: {rec.get('institution')} ({rec.get('institution_type')}) | **date**: {rec.get('report_date')}",
+                f"- **assets**: {rec.get('primary_assets')} | **domain**: `{rec.get('research_domain')}` | **tracks**: {rec.get('strategy_tracks')}",
+                f"- **economic_l1**: {rec.get('economic_l1')} | **economic_l2**: {rec.get('economic_l2')}",
+                f"- **freq/horizon**: `{rec.get('input_freq')}` -> `{rec.get('holding_horizon')}` | **data_tiers**: {rec.get('data_tiers')}",
+            ]
+            if rec.get("external_report_ids"):
+                lines.append(f"- **external_report_ids**: {rec['external_report_ids']}")
+            if rec.get("backtest_window"):
+                lines.append(f"- **backtest_window**: {rec['backtest_window']}")
+            if rec.get("abstract"):
+                lines += ["", "## 摘要", str(rec["abstract"])]
+            if rec.get("thesis"):
+                lines += ["", "## 核心论点（Thesis）", str(rec["thesis"])]
+            if rec.get("metrics_snippet"):
+                lines += ["", "## 关键指标片段", str(rec["metrics_snippet"])]
+            if linked:
+                lines += ["", f"## 关联因子卡片（{len(linked)}）"]
+                for fc in linked:
+                    lines.append(
+                        f"- `{fc['factor_id']}` **{fc['title_zh']}** "
+                        f"(`{fc['economic_l1']}/{fc['economic_l2']}`, `{fc['empirical_status']}`): "
+                        f"{fc.get('expression') or fc.get('formula_desc')}"
+                    )
+            text = "\n".join(lines) + "\n"
+        return text[:max_chars] if max_chars and max_chars > 0 else text
 
     def search_reports(
         self,
@@ -167,8 +334,10 @@ class ResearchKB:
         include_periodic: bool = False,
         tier: str | None = None,
         asset: str | None = None,
+        assets: Sequence[str] | None = None,
         market_region: str | None = None,
         domain: str | None = None,
+        domains: Sequence[str] | None = None,
         track: str | None = None,
         economic_l1: str | None = None,
         economic_l2: str | None = None,
@@ -178,9 +347,12 @@ class ResearchKB:
         migration_desk: str | None = None,
         migration_verdicts: Sequence[str] = ("native", "direct", "approx_500ms"),
         institution: str | None = None,
+        institution_substr: str | None = None,
+        legacy_category: str | None = None,
+        years: Sequence[str] | None = None,
         year_from: str | None = None,
         year_to: str | None = None,
-        limit: int = 30,
+        limit: int | None = 30,
     ) -> list[dict[str, Any]]:
         where: list[str] = []
         params: list[Any] = []
@@ -198,12 +370,26 @@ class ResearchKB:
             where.append("(r.primary_assets LIKE ? OR r.applicable_assets LIKE ?)")
             pat = _json_array_like(asset)
             params.extend([pat, pat])
+        elif assets:
+            clauses = []
+            for a in assets:
+                clauses.append("(r.primary_assets LIKE ? OR r.applicable_assets LIKE ?)")
+                pat = _json_array_like(str(a))
+                params.extend([pat, pat])
+            if clauses:
+                where.append("(" + " OR ".join(clauses) + ")")
         if market_region:
             where.append("r.market_region = ?")
             params.append(market_region)
         if domain:
             where.append("r.research_domain = ?")
             params.append(domain)
+        elif domains:
+            dom_list = [str(d) for d in domains if str(d).strip()]
+            if dom_list:
+                placeholders = ",".join("?" for _ in dom_list)
+                where.append(f"r.research_domain IN ({placeholders})")
+                params.extend(dom_list)
         if track:
             where.append("r.strategy_tracks LIKE ?")
             params.append(_json_array_like(track))
@@ -223,12 +409,25 @@ class ResearchKB:
             where.append("r.holding_horizon = ?")
             params.append(horizon)
         if migration_desk:
+            norm_mdesk = normalize_desk(migration_desk) or migration_desk
             placeholders = ",".join("?" for _ in migration_verdicts)
-            where.append(f"json_extract(r.migration_matrix, '$.{migration_desk}') IN ({placeholders})")
+            where.append(f"json_extract(r.migration_matrix, '$.{norm_mdesk}') IN ({placeholders})")
             params.extend(list(migration_verdicts))
         if institution:
             where.append("r.institution = ?")
             params.append(institution)
+        elif institution_substr:
+            where.append("r.institution LIKE ?")
+            params.append(f"%{institution_substr}%")
+        if legacy_category:
+            where.append("json_extract(r.json_payload, '$.legacy_category') = ?")
+            params.append(legacy_category)
+        if years:
+            yr_list = [str(y) for y in years if str(y).strip()]
+            if yr_list:
+                placeholders = ",".join("?" for _ in yr_list)
+                where.append(f"r.year IN ({placeholders})")
+                params.extend(yr_list)
         if year_from:
             where.append("r.year >= ?")
             params.append(str(year_from))
@@ -236,31 +435,43 @@ class ResearchKB:
             where.append("r.year <= ?")
             params.append(str(year_to))
 
+        use_view = self._has_object("v_reports_ranked")
+        rep_source = "v_reports_ranked" if use_view else "reports"
+        tier_order = (
+            "r.tier_rank ASC"
+            if use_view
+            else (
+                "CASE r.curation_tier "
+                "  WHEN 'tier1_chart_verified' THEN 0 "
+                "  WHEN 'tier2_structured_mined' THEN 1 "
+                "  ELSE 2 END ASC"
+            )
+        )
+
+        limit_sql = ""
+        if limit is not None and int(limit) > 0:
+            limit_sql = " LIMIT ?"
+
         fts_q = build_fts_query(q)
         if fts_q:
             where.append("reports_fts MATCH ?")
             params.append(fts_q)
             sql = (
                 "SELECT r.json_payload, bm25(reports_fts) AS rank "
-                "FROM reports_fts JOIN reports r ON r.doc_id = reports_fts.doc_id "
+                f"FROM reports_fts JOIN {rep_source} r ON r.doc_id = reports_fts.doc_id "
                 f"WHERE {' AND '.join(where)} "
-                "ORDER BY CASE r.curation_tier "
-                "  WHEN 'tier1_chart_verified' THEN 0 "
-                "  WHEN 'tier2_structured_mined' THEN 1 "
-                "  ELSE 2 END ASC, rank ASC, r.report_date DESC "
-                "LIMIT ?"
+                f"ORDER BY {tier_order}, rank ASC, r.report_date DESC"
+                f"{limit_sql}"
             )
         else:
             clause = f"WHERE {' AND '.join(where)}" if where else ""
             sql = (
-                f"SELECT r.json_payload, 0.0 AS rank FROM reports r {clause} "
-                "ORDER BY CASE r.curation_tier "
-                "  WHEN 'tier1_chart_verified' THEN 0 "
-                "  WHEN 'tier2_structured_mined' THEN 1 "
-                "  ELSE 2 END ASC, r.year DESC, r.report_date DESC, r.doc_id ASC "
-                "LIMIT ?"
+                f"SELECT r.json_payload, 0.0 AS rank FROM {rep_source} r {clause} "
+                f"ORDER BY {tier_order}, r.year DESC, r.report_date DESC, r.doc_id ASC"
+                f"{limit_sql}"
             )
-        params.append(int(limit))
+        if limit_sql:
+            params.append(int(limit))
         rows = self._conn.execute(sql, params).fetchall()
         out = []
         for row in rows:
@@ -275,7 +486,10 @@ class ResearchKB:
         q: str = "",
         *,
         collection: str | None = None,
+        collections: Sequence[str] | None = None,
         asset: str | None = None,
+        assets: Sequence[str] | None = None,
+        desk: str | None = None,
         economic_l1: str | None = None,
         economic_l2: str | None = None,
         data_tier: str | None = None,
@@ -284,20 +498,60 @@ class ResearchKB:
         include_superseded: bool = False,
         institution: str | None = None,
         doc_id: str | None = None,
-        limit: int = 50,
+        limit: int | None = 50,
     ) -> list[dict[str, Any]]:
+        """Query the unified factor bank equitably by BM25 relevance & empirical status.
+
+        When ``desk`` is provided (e.g., ``futures_commodity`` or ``cn_equity``), ranking and
+        ``empirical_status`` filtering use the isolated ``factor_desk_status`` table so
+        A-share ``blocked_data`` verdicts never contaminate futures or HFT rankings.
+        Passing ``limit=None`` (or ``limit <= 0``) returns all matching rows without truncation.
+        """
         where: list[str] = []
         params: list[Any] = []
+        norm_desk = normalize_desk(desk)
+        use_desk_table = bool(norm_desk and self._has_object("factor_desk_status"))
+
+        if use_desk_table:
+            join_desk = "LEFT JOIN factor_desk_status ds ON ds.factor_id = f.factor_id AND ds.desk = ?"
+            join_params: list[Any] = [norm_desk]
+            fallback_status = "f.empirical_status" if norm_desk == "cn_equity" else "'broker_reported'"
+            status_expr = f"COALESCE(ds.empirical_status, {fallback_status})"
+            select_status = f", {status_expr} AS _desk_empirical_status"
+            emp_order = f"{EMPIRICAL_RANK_SQL.format(col=status_expr)} ASC"
+        else:
+            join_desk = ""
+            join_params = []
+            status_expr = "f.empirical_status"
+            select_status = ""
+            if self._has_object("v_factors_ranked"):
+                emp_order = "f.empirical_rank ASC"
+            else:
+                emp_order = f"{EMPIRICAL_RANK_SQL.format(col='f.empirical_status')} ASC"
 
         if not include_superseded:
             where.append("f.superseded_by_curated = 0")
         if collection:
             where.append("f.source_collection = ?")
             params.append(collection)
+        elif collections:
+            col_list = [str(c) for c in collections if str(c).strip()]
+            if col_list:
+                placeholders = ",".join("?" for _ in col_list)
+                where.append(f"f.source_collection IN ({placeholders})")
+                params.extend(col_list)
         if asset:
             where.append("(f.primary_assets LIKE ? OR f.applicable_assets LIKE ?)")
             pat = _json_array_like(asset)
             params.extend([pat, pat])
+        elif assets:
+            clauses = []
+            for a in assets:
+                clauses.append("(f.primary_assets LIKE ? OR f.applicable_assets LIKE ?)")
+                pat = _json_array_like(str(a))
+                params.extend([pat, pat])
+            if clauses:
+                where.append("(" + " OR ".join(clauses) + ")")
         if economic_l1:
             where.append("f.economic_l1 = ?")
             params.append(economic_l1)
@@ -308,7 +562,7 @@ class ResearchKB:
             where.append("f.data_tiers LIKE ?")
             params.append(_json_array_like(data_tier))
         if empirical_status:
-            where.append("f.empirical_status = ?")
+            where.append(f"{status_expr} = ?")
             params.append(empirical_status)
         if dsl_only:
             where.append("f.is_executable_dsl = 1")
@@ -320,45 +574,145 @@ class ResearchKB:
             where.append("f.doc_id = ?")
             params.append(resolved)
 
-        emp_order = (
-            "CASE f.empirical_status "
-            "  WHEN 'local_oos_verified_strong' THEN 0 "
-            "  WHEN 'local_oos_verified_weak' THEN 1 "
-            "  WHEN 'broker_reported' THEN 2 "
-            "  WHEN 'untested' THEN 3 "
-            "  WHEN 'local_redundant' THEN 4 "
-            "  WHEN 'blocked_data' THEN 5 "
-            "  WHEN 'impl_bug_flagged' THEN 6 "
-            "  WHEN 'local_falsified' THEN 7 "
-            "  ELSE 8 END ASC"
-        )
+        fac_source = "v_factors_ranked" if (not use_desk_table and self._has_object("v_factors_ranked")) else "factors"
+        limit_sql = ""
+        if limit is not None and int(limit) > 0:
+            limit_sql = " LIMIT ?"
+
         fts_q = build_fts_query(q)
         if fts_q:
             where.append("factors_fts MATCH ?")
             params.append(fts_q)
             sql = (
-                "SELECT f.json_payload, bm25(factors_fts) AS rank "
-                "FROM factors_fts JOIN factors f ON f.factor_id = factors_fts.factor_id "
+                f"SELECT f.json_payload, bm25(factors_fts) AS rank{select_status} "
+                f"FROM factors_fts JOIN {fac_source} f ON f.factor_id = factors_fts.factor_id "
+                f"{join_desk} "
                 f"WHERE {' AND '.join(where)} "
-                f"ORDER BY rank ASC, {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC "
-                "LIMIT ?"
+                f"ORDER BY rank ASC, {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC"
+                f"{limit_sql}"
             )
         else:
             clause = f"WHERE {' AND '.join(where)}" if where else ""
             sql = (
-                f"SELECT f.json_payload, 0.0 AS rank FROM factors f {clause} "
-                f"ORDER BY {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC "
-                "LIMIT ?"
+                f"SELECT f.json_payload, 0.0 AS rank{select_status} FROM {fac_source} f "
+                f"{join_desk} {clause} "
+                f"ORDER BY {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC"
+                f"{limit_sql}"
             )
-        params.append(int(limit))
-        rows = self._conn.execute(sql, params).fetchall()
+        exec_params = join_params + params
+        if limit_sql:
+            exec_params.append(int(limit))
+        rows = self._conn.execute(sql, exec_params).fetchall()
         out = []
         for row in rows:
             rec = json.loads(row[0])
             if fts_q:
                 rec["_score"] = round(-float(row[1]), 4)
+            if use_desk_table:
+                rec["desk"] = norm_desk
+                rec["desk_empirical_status"] = str(row[2])
             out.append(rec)
         return out
+
+    def iter_reports(
+        self,
+        *,
+        years: Sequence[str] | None = None,
+        include_periodic: bool = True,
+    ) -> list[dict[str, Any]]:
+        """Return all matching report records with zero silent truncation."""
+        return self.search_reports(years=years, include_periodic=include_periodic, limit=None)
+
+    def iter_factors(
+        self,
+        *,
+        collections: Sequence[str] | None = None,
+        asset: str | None = None,
+        assets: Sequence[str] | None = None,
+        desk: str | None = None,
+        include_superseded: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Return all matching factor records with zero silent truncation."""
+        return self.search_factors(
+            collections=collections,
+            asset=asset,
+            assets=assets,
+            desk=desk,
+            include_superseded=include_superseded,
+            limit=None,
+        )
+
+    def diff_since(
+        self,
+        *,
+        since_revision: str | None = None,
+        known_factor_ids: Iterable[str] | None = None,
+        known_doc_ids: Iterable[str] | None = None,
+        asset: str | None = None,
+        assets: Sequence[str] | None = None,
+        collections: Sequence[str] | None = None,
+        desk: str | None = None,
+        migration_desk: str | None = None,
+        migration_verdicts: Sequence[str] = ("native", "direct", "approx_500ms"),
+        include_periodic: bool = False,
+        include_superseded: bool = False,
+    ) -> dict[str, Any]:
+        """Compute delta updates for downstream watermark-based adaptive ingestion."""
+        ver = self.version_info()
+        cur_factors = self.search_factors(
+            collections=collections,
+            asset=asset,
+            assets=assets,
+            desk=desk,
+            include_superseded=include_superseded,
+            limit=None,
+        )
+        cur_reports = self.search_reports(
+            asset=asset,
+            assets=assets,
+            migration_desk=migration_desk,
+            migration_verdicts=migration_verdicts,
+            include_periodic=include_periodic,
+            limit=None,
+        )
+
+        cur_factor_map = {str(f["factor_id"]): f for f in cur_factors}
+        cur_report_map = {str(r["doc_id"]): r for r in cur_reports}
+
+        if known_factor_ids is not None:
+            known_fset = {str(x).strip() for x in known_factor_ids if str(x).strip()}
+            new_factor_ids = sorted(set(cur_factor_map.keys()) - known_fset)
+            missing_known_factor_ids = sorted(known_fset - set(cur_factor_map.keys()))
+        else:
+            new_factor_ids = []
+            missing_known_factor_ids = []
+
+        if known_doc_ids is not None:
+            known_dset = {str(x).strip() for x in known_doc_ids if str(x).strip()}
+            new_doc_ids = sorted(set(cur_report_map.keys()) - known_dset)
+        else:
+            new_doc_ids = []
+
+        new_factors = [cur_factor_map[fid] for fid in new_factor_ids]
+        new_reports = [cur_report_map[did] for did in new_doc_ids]
+        new_tier1_digests = [
+            r for r in new_reports if r.get("curation_tier") == "tier1_chart_verified"
+        ]
+        rev_changed = bool(since_revision and since_revision != ver["catalog_revision"])
+        return {
+            "current_version": ver,
+            "since_revision": since_revision,
+            "revision_changed": rev_changed,
+            "has_updates": bool(rev_changed or new_factor_ids or new_doc_ids),
+            "total_matching_factors": len(cur_factors),
+            "total_matching_reports": len(cur_reports),
+            "new_factor_ids": new_factor_ids,
+            "new_factors": new_factors,
+            "missing_or_superseded_known_factor_ids": missing_known_factor_ids,
+            "new_doc_ids": new_doc_ids,
+            "new_reports": new_reports,
+            "new_tier1_digests": new_tier1_digests,
+        }
 
     def list_archetypes(
         self,

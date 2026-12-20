@@ -20,11 +20,13 @@ import argparse
 import collections
 import datetime as dt
 import gzip
+import hashlib
 import json
 import os
 import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -1163,6 +1165,98 @@ def write_jsonl_gz(path: Path, rows: list[dict[str, Any]]) -> None:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+API_VERSION = "2.1"
+DESK_OVERRIDES_PATH = CATALOG_DIR / "factor_desk_overrides.jsonl"
+
+
+def _sha256_lines(rows: list[str]) -> str:
+    h = hashlib.sha256()
+    for ln in sorted(rows):
+        h.update(ln.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()[:16]
+
+
+def _get_git_commit() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(KB_ROOT), "rev-parse", "--short=12", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def _load_desk_overrides(path: Path = DESK_OVERRIDES_PATH) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    out: list[dict[str, Any]] = []
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        out.append(json.loads(s))
+    return out
+
+
+def _build_factor_desk_rows(
+    factors: list[dict[str, Any]],
+    overrides: list[dict[str, Any]],
+) -> list[tuple[str, str, str, str, str, str]]:
+    """Derive isolated per-desk empirical status rows without cross-market contamination."""
+    by_key: dict[tuple[str, str], tuple[str, str, str, str, str, str]] = {}
+
+    for f in factors:
+        fid = str(f["factor_id"])
+        emp = str(f.get("empirical_status") or "broker_reported")
+        sc = str(f.get("source_collection") or "")
+        all_assets = set(f.get("primary_assets") or []) | set(f.get("applicable_assets") or [])
+        data_tiers = set(f.get("data_tiers") or [])
+
+        # 1) cn_equity preserves existing Ashare_LFT / Factor Calendar verdicts verbatim
+        cn_src = "ashare_lft" if emp != "broker_reported" else sc
+        cn_metrics = json.dumps(
+            (f.get("empirical_metrics") or {}).get("ashare_lft_oos_20261220") or {},
+            ensure_ascii=False,
+        )
+        by_key[(fid, "cn_equity")] = (fid, "cn_equity", emp, cn_src, "", cn_metrics)
+
+        # 2) Futures desks start neutrally at broker_reported (never inherit A-share blocked_data)
+        for fut_desk in ("futures_commodity", "futures_index", "futures_treasury"):
+            if fut_desk in all_assets:
+                by_key[(fid, fut_desk)] = (fid, fut_desk, "broker_reported", sc, "", "{}")
+
+        # 3) HFT maker desk: factors requiring L2/L3 orderbook or tick data
+        if data_tiers & {"l2_orderbook_snapshot", "l3_tick_order_trade"}:
+            by_key[(fid, "hft_maker")] = (fid, "hft_maker", "broker_reported", sc, "", "{}")
+
+        # 4) Other trading desks
+        if "etf_lof" in all_assets:
+            by_key[(fid, "etf_lof")] = (fid, "etf_lof", "broker_reported", sc, "", "{}")
+        if "convertible_bond" in all_assets:
+            by_key[(fid, "convertible_bond")] = (fid, "convertible_bond", "broker_reported", sc, "", "{}")
+        if all_assets & {"options_equity", "options_commodity"}:
+            by_key[(fid, "options")] = (fid, "options", "broker_reported", sc, "", "{}")
+
+    # Apply explicit tracked overrides (INSERT OR REPLACE semantics)
+    valid_fids = {str(f["factor_id"]) for f in factors}
+    for ov in overrides:
+        fid = str(ov.get("factor_id") or "").strip()
+        desk = str(ov.get("desk") or "").strip()
+        if not fid or not desk or fid not in valid_fids:
+            continue
+        emp = str(ov.get("empirical_status") or "broker_reported")
+        src = str(ov.get("source_project") or "")
+        upd = str(ov.get("updated_at") or "")
+        metrics = ov.get("metrics") or {}
+        metrics_json = json.dumps(metrics, ensure_ascii=False) if not isinstance(metrics, str) else metrics
+        by_key[(fid, desk)] = (fid, desk, emp, src, upd, metrics_json)
+
+    return [by_key[k] for k in sorted(by_key.keys())]
+
+
 def build_sqlite(
     reports: list[dict[str, Any]],
     aliases: list[tuple[str, str, str]],
@@ -1282,6 +1376,63 @@ def build_sqlite(
                 rel_path TEXT NOT NULL,
                 bytes INTEGER NOT NULL
             );
+
+            CREATE TABLE factor_desk_status (
+                factor_id TEXT NOT NULL,
+                desk TEXT NOT NULL,
+                empirical_status TEXT NOT NULL,
+                source_project TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL DEFAULT '',
+                metrics_json TEXT NOT NULL DEFAULT '{}',
+                PRIMARY KEY (factor_id, desk)
+            );
+            CREATE INDEX idx_fds_desk_status ON factor_desk_status(desk, empirical_status);
+            CREATE INDEX idx_fds_factor ON factor_desk_status(factor_id);
+
+            CREATE VIEW v_factors_ranked AS
+            SELECT f.*,
+                CASE f.empirical_status
+                    WHEN 'local_oos_verified_strong' THEN 0
+                    WHEN 'local_oos_verified_weak' THEN 1
+                    WHEN 'broker_reported' THEN 2
+                    WHEN 'untested' THEN 3
+                    WHEN 'local_redundant' THEN 4
+                    WHEN 'blocked_data' THEN 5
+                    WHEN 'impl_bug_flagged' THEN 6
+                    WHEN 'local_falsified' THEN 7
+                    ELSE 8
+                END AS empirical_rank
+            FROM factors f;
+
+            CREATE VIEW v_factor_desk_ranked AS
+            SELECT f.*,
+                s.desk,
+                s.empirical_status AS desk_empirical_status,
+                CASE s.empirical_status
+                    WHEN 'local_oos_verified_strong' THEN 0
+                    WHEN 'local_oos_verified_weak' THEN 1
+                    WHEN 'broker_reported' THEN 2
+                    WHEN 'untested' THEN 3
+                    WHEN 'local_redundant' THEN 4
+                    WHEN 'blocked_data' THEN 5
+                    WHEN 'impl_bug_flagged' THEN 6
+                    WHEN 'local_falsified' THEN 7
+                    ELSE 8
+                END AS desk_empirical_rank,
+                s.source_project AS desk_source_project,
+                s.updated_at AS desk_updated_at,
+                s.metrics_json AS desk_metrics_json
+            FROM factors f
+            JOIN factor_desk_status s ON f.factor_id = s.factor_id;
+
+            CREATE VIEW v_reports_ranked AS
+            SELECT r.*,
+                CASE r.curation_tier
+                    WHEN 'tier1_chart_verified' THEN 0
+                    WHEN 'tier2_structured_mined' THEN 1
+                    ELSE 2
+                END AS tier_rank
+            FROM reports r;
 
             CREATE VIRTUAL TABLE reports_fts USING fts5(
                 doc_id UNINDEXED,
@@ -1435,13 +1586,80 @@ def build_sqlite(
             [(s["synthesis_id"], s["title"], s["rel_path"], s["bytes"]) for s in syntheses],
         )
 
+        # Per-desk empirical status (isolated across trading desks)
+        desk_overrides = _load_desk_overrides()
+        desk_rows = _build_factor_desk_rows(factors, desk_overrides)
+        conn.executemany(
+            "INSERT OR REPLACE INTO factor_desk_status VALUES (?,?,?,?,?,?)",
+            desk_rows,
+        )
+
+        # Deterministic content fingerprints (identical across migrate_to_v2.py & --rebuild-sqlite)
+        reports_fp = _sha256_lines([
+            json.dumps(
+                [
+                    r["doc_id"],
+                    r["curation_tier"],
+                    r.get("report_date") or "",
+                    r["kb_status"],
+                    r["title"],
+                ],
+                ensure_ascii=False,
+            )
+            for r in reports
+        ])
+        factors_fp = _sha256_lines([
+            json.dumps(
+                [
+                    f["factor_id"],
+                    f["doc_id"],
+                    f["source_collection"],
+                    f["empirical_status"],
+                    1 if f.get("superseded_by_curated") else 0,
+                    1 if f.get("is_executable_dsl") else 0,
+                    f.get("expression") or "",
+                ],
+                ensure_ascii=False,
+            )
+            for f in factors
+        ])
+        desk_fp = _sha256_lines([
+            json.dumps([r[0], r[1], r[2]], ensure_ascii=False)
+            for r in desk_rows
+        ])
+        arch_fp = _sha256_lines([
+            json.dumps(
+                [
+                    a["archetype_id"],
+                    int(a.get("report_count") or 0),
+                    a.get("strategy_track") or "",
+                ],
+                ensure_ascii=False,
+            )
+            for a in archetypes
+        ])
+        catalog_rev = f"kb2-{hashlib.sha256(f'{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}'.encode('utf-8')).hexdigest()[:12]}"
+        digests_count = sum(1 for r in reports if r.get("curation_tier") == "tier1_chart_verified")
+        active_factors_count = sum(1 for f in factors if not f.get("superseded_by_curated"))
+        git_commit = _get_git_commit()
+
         # Meta
         now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat()
         meta = [
             ("schema_version", SCHEMA_VERSION),
+            ("api_version", API_VERSION),
+            ("catalog_revision", catalog_rev),
+            ("reports_fingerprint", reports_fp),
+            ("factors_fingerprint", factors_fp),
+            ("desk_status_fingerprint", desk_fp),
+            ("archetypes_fingerprint", arch_fp),
+            ("git_commit", git_commit),
             ("built_at", now),
             ("reports_count", str(len(reports))),
+            ("digests_count", str(digests_count)),
             ("factors_count", str(len(factors))),
+            ("active_factors_count", str(active_factors_count)),
+            ("desk_status_count", str(len(desk_rows))),
             ("aliases_count", str(len(aliases))),
             ("archetypes_count", str(len(archetypes))),
             ("syntheses_count", str(len(syntheses))),
