@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G7 合计新增 **109 篇 Tier-1 代码/图表核验精读** + **521 张核验因子/算子/模型卡**；连同原有 83 篇精读（81 篇开源证券微信 + 2 篇华泰期货 PDF）与 316 张因子卡，全库升至 **192 篇 Tier-1 精读、837 张精读因子卡**。  
+> **本次入库成果**：Wave G1–G7 合计新增 **109 篇 Tier-1 代码/图表核验精读**，全库研报升至 **192 篇 Tier-1 精读**（81 篇开源证券微信 + 58 篇 `broker_pdf` + 53 篇 `academic_paper`）；同期产出 **521 张**核验因子/算子/模型卡，经 `curated_digest` 溯源台账（累计 `837` 张）与 `broker_extracted`（`2,404` 张，含 `32` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产因子库（共 **`4,154` 张**，去重有效 **`4,122` 张**，按 `empirical_status` 统一分级）。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 

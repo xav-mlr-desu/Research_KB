@@ -320,6 +320,18 @@ class ResearchKB:
             where.append("f.doc_id = ?")
             params.append(resolved)
 
+        emp_order = (
+            "CASE f.empirical_status "
+            "  WHEN 'local_oos_verified_strong' THEN 0 "
+            "  WHEN 'local_oos_verified_weak' THEN 1 "
+            "  WHEN 'broker_reported' THEN 2 "
+            "  WHEN 'untested' THEN 3 "
+            "  WHEN 'local_redundant' THEN 4 "
+            "  WHEN 'blocked_data' THEN 5 "
+            "  WHEN 'impl_bug_flagged' THEN 6 "
+            "  WHEN 'local_falsified' THEN 7 "
+            "  ELSE 8 END ASC"
+        )
         fts_q = build_fts_query(q)
         if fts_q:
             where.append("factors_fts MATCH ?")
@@ -328,20 +340,14 @@ class ResearchKB:
                 "SELECT f.json_payload, bm25(factors_fts) AS rank "
                 "FROM factors_fts JOIN factors f ON f.factor_id = factors_fts.factor_id "
                 f"WHERE {' AND '.join(where)} "
-                "ORDER BY CASE f.source_collection "
-                "  WHEN 'curated_digest' THEN 0 "
-                "  WHEN 'factor_calendar' THEN 1 "
-                "  ELSE 2 END ASC, rank ASC "
+                f"ORDER BY rank ASC, {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC "
                 "LIMIT ?"
             )
         else:
             clause = f"WHERE {' AND '.join(where)}" if where else ""
             sql = (
                 f"SELECT f.json_payload, 0.0 AS rank FROM factors f {clause} "
-                "ORDER BY CASE f.source_collection "
-                "  WHEN 'curated_digest' THEN 0 "
-                "  WHEN 'factor_calendar' THEN 1 "
-                "  ELSE 2 END ASC, f.year DESC, f.factor_id ASC "
+                f"ORDER BY {emp_order}, f.is_executable_dsl DESC, f.year DESC, f.factor_id ASC "
                 "LIMIT ?"
             )
         params.append(int(limit))

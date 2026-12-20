@@ -11,8 +11,7 @@
 | **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,687` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
 | **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `192` 篇 | `81` 开源证券微信 + `58` `broker_pdf`（含华泰 16/海通 11/光大 6/财通 5/方正 5/广发 3/西部 2/华泰期货 2/东吴 2）+ `53` `academic_paper`（含 `Oxford_Man` 10）；Wave G1–G7 新增 **109 篇**，**33 篇**重叠历史 `rpt_*` 已动态去重升级 |
 | **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,687` 篇 | `192` Tier-1 + `1` 因子日历合集 + `16,494` 历史卖方研报（自动补回 `2,681` 篇缺失机构名） |
-| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `4,154` 张 | `837` Tier-1 图表/代码核验（含 **274** 张期货相关精读因子卡）+ `2,404` 券商提取（`32` 张已标 `superseded_by_curated`）+ `913` 因子日历审计（含 `69` 日历期货原生因子） |
-| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `837` 张 | 全量公式、源码与图表核验（含 Wave G1–G7 新增 **521** 张） |
+| **统一跨资产因子/模型卡片库** | `catalog/factors_unified.jsonl.gz` | `4,154` 张 | 去重有效 **`4,122` 张**，可执行 DSL **`593` 张**。按**实证状态**平权管理：`127` `local_oos_verified_strong` / `91` `local_oos_verified_weak` / `3,230` `broker_reported` / `576` `blocked_data` / `98` `local_falsified` / `17` `local_redundant` / `15` `impl_bug_flagged`。三路平权溯源通道：`broker_extracted` `2,404`（`32` 张同源重复已标去重）、`factor_calendar` `913`（含 `69` 期货原生因子）、`curated_digest` `837`（含 `274` 期货相关因子）。*注：`Tier-1/2/3` 仅适用于研报正文颗粒度（`reports.curation_tier`），不作为因子分级；`catalog/factors_curated.jsonl` 仅为新精读报告的 ETL 增量输入台账。* |
 | **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
 | **全景专题综述** | `syntheses/*.md` | `5` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录、2024–2026 券商增量综述与 **2026 GitHub/海外量化全景索引** |
 | **GitHub/arXiv 上游源清单** | `catalog/github_sources_manifest.jsonl` | `17` 项 | `16` 个已浅克隆 GitHub 仓库 + `20` 篇开放 arXiv PDF（原件存于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook） |
@@ -32,7 +31,7 @@
 | **6. 时间频率** | `input_freq` · `holding_horizon` | 输入频率（`tick_l3` → `monthly_quarterly`/`event_irregular`）与持仓/预测周期解耦 |
 | **7. 数据依赖与复现度** | `data_tiers` · `reproducibility` | 16 类标准化数据需求层 + 复现状态 |
 | **8. 方法论** | `methodology` | 14 类（`closed_form_formula`/`statistical_econometric`/`deep_learning`/`reinforcement_learning`/`symbolic_gp_agent`/`tree_boosting`/`nlp_llm`/`graph_network` 等） |
-| **9. 实证与生命周期** | `kb_status` · `source_collection` · `empirical_status` | 严格区分 `local_oos_verified_strong` / `local_oos_verified_weak` / `local_redundant` / `local_falsified` / `impl_bug_flagged` / `blocked_data` / `broker_reported` |
+| **9. 实证与生命周期** | `kb_status` · `source_collection` · `empirical_status` | 因子/模型卡按 `empirical_status` 统一分级排序（`local_oos_verified_strong` → `local_oos_verified_weak` → `broker_reported` → `untested` → `local_redundant` / `blocked_data` → `impl_bug_flagged` / `local_falsified`）；`source_collection` 仅作平权溯源通道（provenance），不参与质量/排序特权 |
 
 ---
 
@@ -48,7 +47,7 @@ with ResearchKB() as kb:
     # 1) 默认自动过滤周报/路演/工具评测，按 Tier 优先 + CJK BM25 排序
     hits = kb.search_reports(q="聪明钱", migration_desk="futures_commodity", limit=10)
 
-    # 2) 查询原生期货因子（含因子日历 69 个期货原生因子 + Tier-1 精读）
+    # 2) 查询原生期货因子（三路溯源通道平权，按实证等级 + DSL + 年份排序）
     fut_factors = kb.search_factors(asset="futures_commodity", limit=20)
 
     # 3) 查询通过本地 OOS 正交强验证且有可执行 DSL 的股票因子
@@ -103,7 +102,7 @@ Research_KB/
 │   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）
 │   ├── reports_curated.jsonl
 │   ├── reports_unified.jsonl.gz
-│   ├── factors_curated.jsonl
+│   ├── factors_curated.jsonl # 新精读报告增量入库 ETL 台账（非独立因子分类，汇入 factors_unified.jsonl.gz）
 │   ├── factors_unified.jsonl.gz
 │   ├── strategy_archetypes.json
 │   ├── empirical_benchmarks/calendar_107_orth34_l2.json

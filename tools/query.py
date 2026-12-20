@@ -50,7 +50,7 @@ def main() -> int:
     parser.add_argument("--tier", help="curation_tier filter")
     parser.add_argument("--genre", help="content_genre filter")
     parser.add_argument("--include-periodic", action="store_true")
-    parser.add_argument("--collection", help="factor source_collection filter")
+    parser.add_argument("--collection", help="provenance channel filter (curated_digest/broker_extracted/factor_calendar)")
     parser.add_argument("--asset", help="asset filter (primary or applicable)")
     parser.add_argument("--market-region", help="market_region filter")
     parser.add_argument("--domain", help="research_domain filter")
@@ -134,10 +134,11 @@ def main() -> int:
                 print(f"Matched {len(rows)} factors:")
                 for f in rows:
                     dsl_tag = "DSL" if f.get("is_executable_dsl") else "TXT"
+                    ext_method = f.get("extraction_method") or "unspecified"
                     print(
-                        f"  - [{f['factor_id']}] {f['source_collection']} | {dsl_tag} | "
-                        f"{f['empirical_status']} | {f['economic_l1']}/{f['economic_l2']} | "
-                        f"{f['primary_assets']} | {f['title_zh']}"
+                        f"  - [{f['factor_id']}] {f['empirical_status']} | {dsl_tag} | "
+                        f"{f['economic_l1']}/{f['economic_l2']} | {f['primary_assets']} | "
+                        f"src={f['source_collection']}/{ext_method} | {f['title_zh']}"
                     )
             return 0
 
