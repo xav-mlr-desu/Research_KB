@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G5 合计新增 **77 篇 Tier-1 代码/图表核验精读** + **380 张核验因子/算子/模型卡**；连同原有 83 篇精读（81 篇开源证券微信 + 2 篇华泰期货 PDF）与 316 张因子卡，全库升至 **160 篇 Tier-1 精读、696 张精读因子卡**。  
+> **本次入库成果**：Wave G1–G7 合计新增 **109 篇 Tier-1 代码/图表核验精读** + **521 张核验因子/算子/模型卡**；连同原有 83 篇精读（81 篇开源证券微信 + 2 篇华泰期货 PDF）与 316 张因子卡，全库升至 **192 篇 Tier-1 精读、837 张精读因子卡**。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
@@ -147,6 +147,50 @@
 | `gh_qp_zszq_de_opt` | 2019-10-18 | `浙商证券` | 3 | — | 差分进化（DE）算法在 MD/CVaR 组合优化与偏债 FOF 中的应用 |
 | `gh_qp_xbzq_rrg_etf` | 2026-05-25 | `西部证券` | 4 | — | 相对旋转图（RRG）扩散指标与 ETF 行业轮动增强 |
 | `gh_htsc_6cat_daily_repro` | 2019-10-15 | `华泰证券` | 12 | — | 华泰 6 大类日频因子（67 列）独立复现合集（估值/动量/换手/波动/技术/分位） |
+
+---
+
+## 二（再续）、Wave G6–G7 新增 Tier-1 精读总览（32 篇 / 141 卡）
+
+### Wave G6：海外 CTA / HMM / 风险预算 / 量化 Transformer（12 篇 / 56 卡，commit `1997450`）
+| `doc_id` | 日期 | 机构 | 区域 | 因子卡 | 标题 / 核验要点 |
+| :--- | :---: | :--- | :---: | ---: | :--- |
+| `arxiv_2302_10175` | 2023-02-20 | `Oxford_Man` | `us_global` | 5 | Spatio-Temporal Momentum（时空动量联合学习） |
+| `arxiv_2307_05522` | 2023-07-07 | `Oxford_Man` | `us_global` | 5 | Deep Inception Networks（多资产端到端框架，纠偏 Exhibit 4 核尺寸） |
+| `arxiv_2501_07135` | 2025-01-14 | `Imperial_College_London` | `us_global` | 5 | Follow the Leader（网络动量增强趋势跟踪） |
+| `arxiv_2505_05595` | 2025-05-08 | `Ohio_State_University` | `cn_onshore` | 4 | FutureQuant Transformer（上期所白银 `Ag2312` 500ms 快照，警示未扣费外推） |
+| `arxiv_1811_01916` | 2018-11-06 | `Univ_Washington` | `us_global` | 4 | Schwartz 双因子 HJB 随机控制管理期货组合 |
+| `arxiv_2106_08420` | 2021-11-05 | `Insper` | `us_global` | 5 | Dynamic Momentum Learning（56 期货 1980–2020 TVP-DMS 净费 `SR=1.23`） |
+| `arxiv_2007_14874` | 2020-07-30 | `Bielefeld_Univ` | `us_global` | 5 | HHMM 双尺度牛熊状态识别 |
+| `arxiv_2309_00875` | 2024-09-23 | `Univ_Bari` | `us_global` | 5 | Brent–INE（上海原油）–WTI 协整 HMM 统计套利 |
+| `arxiv_1902_05710` | 2019-02-15 | `Amundi_Roncalli` | `us_global` | 5 | Constrained Risk Budgeting Portfolios（带约束风险预算） |
+| `arxiv_2107_04636` | 2021-07-09 | `Princeton_ORFE` | `us_global` | 4 | End-to-End Risk Budgeting Neural Networks |
+| `arxiv_2410_00288` | 2024-09-30 | `CMU_Eng` | `us_global` | 4 | GARCH-Informed Neural Networks（126 格图像表转录核验） |
+| `arxiv_2404_00424` | 2025-08-18 | `BNU_HKBU_UIC` | `cn_onshore` | 5 | Quantformer（A 股 4,601 股，标注多处表格/LIBOR 差异） |
+
+### Wave G7：国内多券商经典深化（20 篇 / 85 卡）
+| `doc_id` | 日期 | 机构 | 因子卡 | 历史 `rpt_*` 合并 | 标题 / 核验要点 |
+| :--- | :---: | :--- | ---: | :---: | :--- |
+| `pdf_htsec_hf11_l2_intro` | 2016-06-06 | `海通证券` | 4 | — | 选股因子 11：Level2 行情选股因子初探 |
+| `pdf_htsec_hf47_trade_intent` | 2019-05-09 | `海通证券` | 4 | `3752822` | 选股因子 47：捕捉投资者的交易意愿（纠正机构错标） |
+| `pdf_htsec_hf57_active_buy` | 2020-01-12 | `海通证券` | 5 | `4138313` | 选股因子 57：基于主动买入行为的选股因子（纠正机构错标） |
+| `pdf_htsec_hf66_tick_info` | 2020-06-21 | `海通证券` | 5 | `4268230` | 选股因子 66：寻找逐笔交易中的有效信息（纠正机构错标） |
+| `pdf_ebscn_mf17_ebqc_quality` | 2018-11-03 | `光大证券` | 5 | `3538471` | 多因子 17：以质取胜——EBQC 综合质量因子详解 |
+| `pdf_fzzq_spark01_barra_style` | 2018-01-06 | `方正证券` | 4 | — | 星火 01：Barra 模型初探——A 股市场风格解析 |
+| `pdf_fzzq_spark02_barra_risk` | 2018-03-03 | `方正证券` | 4 | — | 星火 02：Barra 模型进阶——多因子风险预测 |
+| `pdf_ctsec_spark03_pure_factor` | 2019-02-14 | `财通证券` | 4 | `3651067` | 星火 03：Barra 模型深化——纯因子组合构建 |
+| `pdf_ctsec_spark06_cov_alpha_test` | 2019-08-27 | `财通证券` | 4 | — | 星火 06：Alpha 因子重构——协方差矩阵因子有效性检验 |
+| `pdf_ctsec_spark08_cov_estimators` | 2019-10-15 | `财通证券` | 4 | — | 星火 08：组合风险控制——协方差矩阵估计方法比较 |
+| `pdf_htsc_ai14_tscv` | 2018-11-28 | `华泰证券` | 4 | `3524863` | 人工智能 14：对抗过拟合——从时序交叉验证谈起 |
+| `pdf_htsc_ai22_pbo_cscv` | 2019-06-17 | `华泰证券` | 4 | `3785067` | 人工智能 22：基于 CSCV 框架的回测过拟合概率（PBO） |
+| `pdf_htsc_ai29_alt_label` | 2020-03-19 | `华泰证券` | 4 | `4191626` | 人工智能 29：另类标签和集成学习 |
+| `pdf_htsc_ai41_bert_analyst` | 2021-01-18 | `华泰证券` | 4 | `4421172` | 人工智能 41：基于 BERT 的分析师研报情感因子（调和衰减权重） |
+| `pdf_htsc_mf10_factor_combine` | 2019-01-04 | `华泰证券` | 4 | `3508854` | 多因子 10：因子合成方法实证分析（修正 Ledoit-Wolf 笔误） |
+| `gh_qp_dfzq_buy_sell_pressure` | 2019-10-29 | `东方证券` | 4 | — | 基于量价关系度量股票的买卖压力（APB；审计复现偏差） |
+| `gh_qp_dwzq_pure_ivol` | 2020-05-28 | `东吴证券` | 4 | — | 纯真波动率因子（**拦截跨时间回归前视 Bug**） |
+| `gh_qp_hxzq_stock_network_centrality` | 2021-03-16 | `华西证券` | 4 | — | 股票网络与网络中心度因子（SCC/TCC；含 Qlib 2017–2025 回测） |
+| `gh_qp_overnight_daytime_leadlag` | 2025-09-16 | `Oxford_Man_Turing_UCLA` | 5 | — | 隔夜 vs 日间领先滞后网络与聚类（**拦截复现脚本前视/错写收益 Bug**） |
+| `gh_qp_etf_intraday_momentum` | 2024-08-09 | `西部证券` | 5 | — | ETF 日内动量噪音区域（**拦截 `SignalMaker` 缺 `.shift(1)` 前视 Bug**） |
 
 ---
 
