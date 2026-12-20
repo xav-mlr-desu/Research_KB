@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G7 合计新增 **109 篇 Tier-1 代码/图表核验精读**，全库研报升至 **192 篇 Tier-1 精读**（81 篇开源证券微信 + 58 篇 `broker_pdf` + 53 篇 `academic_paper`）；同期产出 **521 张**核验因子/算子/模型卡，经 `curated_digest` 溯源台账（累计 `837` 张）与 `broker_extracted`（`2,404` 张，含 `32` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产因子库（共 **`4,154` 张**，去重有效 **`4,122` 张**，按 `empirical_status` 统一分级）。  
+> **本次入库成果**：Wave G1–G8 合计新增 **128 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19），全库研报升至 **211 篇 Tier-1 精读**（81 篇开源证券微信 + 73 篇 `broker_pdf` + 57 篇 `academic_paper`；**45 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **601 张**核验因子/算子/模型卡，经 `curated_digest` 溯源台账（累计 `917` 张）与 `broker_extracted`（`2,404` 张，含 `39` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产因子库（共 **`4,234` 张**，去重有效 **`4,195` 张**，按 `empirical_status` 统一分级）。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
@@ -191,6 +191,31 @@
 | `gh_qp_hxzq_stock_network_centrality` | 2021-03-16 | `华西证券` | 4 | — | 股票网络与网络中心度因子（SCC/TCC；含 Qlib 2017–2025 回测） |
 | `gh_qp_overnight_daytime_leadlag` | 2025-09-16 | `Oxford_Man_Turing_UCLA` | 5 | — | 隔夜 vs 日间领先滞后网络与聚类（**拦截复现脚本前视/错写收益 Bug**） |
 | `gh_qp_etf_intraday_momentum` | 2024-08-09 | `西部证券` | 5 | — | ETF 日内动量噪音区域（**拦截 `SignalMaker` 缺 `.shift(1)` 前视 Bug**） |
+
+### Wave G8：海通 L2/LOB、华泰 AI/风控、海外 CTA/执行与 QuantsPlaybook 代码审计（19 篇新入库 / 80 卡）
+*注：`arxiv_2201_06635`（Valeyre 2022）已于前序批次入库，本轮自动去重跳过；同时将新入库 `rpt_5022263` 的历史错标（开源小单反向）纠偏为海通小买单主动成交度正向 Alpha。*
+
+| `doc_id` | 日期 | 机构 | 因子卡 | 历史 `rpt_*` 合并 | 标题 / 核验与代码审计要点 |
+| :--- | :---: | :--- | ---: | :---: | :--- |
+| `pdf_htsec_hf70_intraday_micro` | 2020-08-29 | `海通证券` | 5 | — | 选股因子 70：日内市场微观结构与高频因子（开盘 30m 放大主动买/知情因子） |
+| `pdf_htsec_hf71_tick_bigorder` | 2020-12-18 | `海通证券` | 4 | — | 选股因子 71：逐笔大单因子与大资金行为（与龙虎榜/公募持仓强相关） |
+| `pdf_htsec_hf72_bigorder_refine` | 2021-01-20 | `海通证券` | 4 | — | 选股因子 72：大单的精细化处理与重构（对数 `μ+1σ` 动态阈值） |
+| `pdf_htsec_hf75_lob_recon` | 2021-12-27 | `海通证券` | 9 | `4707633` | 选股因子 75：限价订单簿（LOB）的还原和应用（`SheetDiff`/`OrderDiff`/`CancelDiff`） |
+| `pdf_htsec_hf85_active_trade_hidden` | 2022-10-24 | `海通证券` | 5 | `5022263` | 选股因子 85：买卖单主动成交中的隐藏信息（**纠偏历史库错标**） |
+| `pdf_htsc_ai24_fake_series` | 2019-09-02 | `华泰证券` | 3 | `3895799` | 人工智能 24：真假序列识别研究（双通道 CNN；单换手率 F1=0.93） |
+| `pdf_htsc_ai25_weak_efficiency` | 2019-11-17 | `华泰证券` | 4 | `4016882` | 人工智能 25：市场弱有效性检验与择时战场选择（商品 1m F1 0.65–0.87） |
+| `pdf_htsc_ai30_causal_inference` | 2020-04-24 | `华泰证券` | 3 | `4223547` | 人工智能 30：从关联到逻辑——因果推断初探（RCM + DoWhy PSW） |
+| `pdf_htsc_higher_moment_mvo` | 2020-05-25 | `华泰证券` | 3 | `4249973` | 引入高阶矩改进马科维茨组合表现（PGP 多目标偏度优化；峰度惩罚反而降夏普） |
+| `pdf_htsc_risk_budget_measure` | 2019-11-08 | `华泰证券` | 4 | `3974363` | 风险预算模型如何度量风险更有效？（EWMA 下半方差与 VaR(0.90) 隐含收益倾斜审计） |
+| `paper_nber_erb_harvey_2006_comm` | 2005-03-01 | `TCW_Duke_NBER` | 5 | — | The Strategic and Tactical Value of Commodity Futures（NBER WP 11222） |
+| `paper_schneider_tavin_2015_seasonal_sv` | 2015-06-19 | `EMLYON_CEFRA` | 4 | — | Seasonal Stochastic Volatility & Samuelson Effect（`arXiv:1506.05911`） |
+| `arxiv_2009_07892` | 2020-10-03 | `Univ_Duisburg_Essen` | 4 | — | Optimal Order Execution in Intraday Markets（60GB 订单生命周期 LOB） |
+| `arxiv_2309_11400` | 2023-09-20 | `Imperial_College_London` | 3 | — | Transformers vs LSTMs for Electronic Trading（10 档 LOB 快照；标注原文笔误与 0.2bp 填充假设） |
+| `gh_qp_ebscn_mf22_revisit_mom` | 2019-06-15 | `光大证券` | 5 | `3783321` | 多因子 22：再论动量因子（**拦截 `lstsq` 误取 RSS 当残差等 5 处 Bug**） |
+| `gh_qp_gtja_trend_momentum_def` | 2015-08-10 | `国泰君安` | 4 | `1338959` | 数量化专题 64：趋与势的量化定义（**拦截 `None` 崩溃、`N*(3/2)` 误写与忽略方向 Bug**） |
+| `gh_qp_zts_tech_pattern_framework` | 2021-08-03 | `中泰证券` | 4 | `4579547`/`4578825` | 破解“看图”之谜：技术分析算法框架（**拦截 `watch_date=p2+3` 前视与 `ll`/`h_cv` 偏差**） |
+| `gh_qp_xyzq_point_efficiency_timing` | 2021-10-07 | `兴业证券` | 4 | — | 花开股市系列三：点位效率量化择时体系（**拦截 `PEAK/VALLEY` 回溯前视与拼写死代码**） |
+| `gh_qp_hfzq_nhnl_sentiment` | 2023-03-02 | `华福证券` | 3 | `5129367` | 市场情绪指标专题五：净新高占比 NH-NL%（**拦截 `tradition` 布尔反转与 `limit=252` 日历日 Bug**） |
 
 ---
 
