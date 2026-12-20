@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G8 合计新增 **128 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19），全库研报升至 **211 篇 Tier-1 精读**（81 篇开源证券微信 + 73 篇 `broker_pdf` + 57 篇 `academic_paper`；**45 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **601 张**核验因子/算子/模型卡，经 `curated_digest` 溯源台账（累计 `917` 张）与 `broker_extracted`（`2,404` 张，含 `39` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产因子库（共 **`4,234` 张**，去重有效 **`4,195` 张**，按 `empirical_status` 统一分级）。  
+> **本次入库成果**：Wave G1–G9 合计新增 **148 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9 纯策略专场: 20），全库研报升至 **231 篇 Tier-1 精读**（88 篇 `broker_pdf` + 81 篇开源证券微信 + 62 篇 `academic_paper`；其中 **147 篇 / 63.6%** 为非单因子策略/择时/组合/AI/套利/事件/配置研究；**52 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **681 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `997` 张）与 `broker_extracted`（`2,404` 张，含 `39` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,314` 张**，去重有效 **`4,275` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-7821dd67e3e0`）。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
@@ -216,6 +216,30 @@
 | `gh_qp_zts_tech_pattern_framework` | 2021-08-03 | `中泰证券` | 4 | `4579547`/`4578825` | 破解“看图”之谜：技术分析算法框架（**拦截 `watch_date=p2+3` 前视与 `ll`/`h_cv` 偏差**） |
 | `gh_qp_xyzq_point_efficiency_timing` | 2021-10-07 | `兴业证券` | 4 | — | 花开股市系列三：点位效率量化择时体系（**拦截 `PEAK/VALLEY` 回溯前视与拼写死代码**） |
 | `gh_qp_hfzq_nhnl_sentiment` | 2023-03-02 | `华福证券` | 3 | `5129367` | 市场情绪指标专题五：净新高占比 NH-NL%（**拦截 `tradition` 布尔反转与 `limit=252` 日历日 Bug**） |
+
+### Wave G9：纯策略专场——DRL/统计套利/资产配置/轮动/择时/事件驱动（20 篇 / 80 卡，零单因子选股报告）
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 策略亮点与代码审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `arxiv_1911_10107` | 2019-11-22 | `Oxford_Man` | `ai_ml_infrastructure` | 4 | — | Deep RL for Trading（50 期货品种；DQN SR 1.288 / A2C 1.050，抗 25bp 成本） |
+| `paper_nigro_2025_natgas_drl` | 2025-01-08 | `Predictive_Layer` | `ai_ml_infrastructure` | 4 | — | NatGas 期货分布强化学习风控（C51/QR-DQN/IQN_α；零成本假设预警） |
+| `paper_neufeld_2024_dnn_statarb` | 2024-02-27 | `NTU_NUS` | `derivatives_arb` | 3 | — | 1-Wasserstein 鲁棒 DNN 统计套利（`arXiv:2203.03179v4`；熊市 S&P/SX5E SR 0.99） |
+| `arxiv_2402_00515` | 2024-09-10 | `HKU` | `portfolio_risk` | 4 | — | MASA 多智能体自适应 DRL 动态组合风控（CSI300/DJIA/S&P500；零成本预警） |
+| `arxiv_1803_04094` | 2019-03-31 | `Univ_Toronto` | `microstructure_execution` | 4 | — | 不完全信息平均场博弈算法交易（FBSDE/Riccati 闭式 ε-Nash 均衡） |
+| `pdf_htsc_cyc13_bl_alloc` | 2018-11-18 | `华泰证券` | `asset_allocation_fof` | 4 | `3530041` | 周期系列 13：周期轮动 BL 资产配置（17 指数 SR 1.03–1.35；零费用预警） |
+| `pdf_htsc_multi_risk_premia_alloc` | 2020-05-19 | `华泰证券` | `asset_allocation_fof` | 4 | — | 基于多种风险溢价的配置组合（16 全球期货×3 风格，10% 目标波动 SR 1.78） |
+| `pdf_htsc_fund_rot06_macro_ind` | 2020-08-04 | `华泰证券` | `portfolio_risk` | 5 | `4299143` | 基本面轮动 06：宏观因子视角行业配置（5 资产化宏观因子模拟组合） |
+| `pdf_htsc_fund_rot07_trend_ind` | 2020-08-31 | `华泰证券` | `sector_style_rotation` | 5 | `4327183` | 基本面轮动 07：趋势追踪视角行业配置（41 趋势指标 + CSCV PBO<50% 筛选） |
+| `pdf_htsc_ind11_io_supply_chain` | 2019-12-23 | `华泰证券` | `sector_style_rotation` | 4 | `4117330` | 行业轮动 11：投入产出表产业链分析（27 行业 Leontief/Ghosh，仅 14 对稳定领先） |
+| `gh_qp_zszq_trader_company` | 2022-05-17 | `浙商证券` | `timing_regime` | 4 | — | Trader-Company 集成算法交易（**拦截 `Pool` 丢状态、GMM `n_components=1` 等 8 处 Bug**） |
+| `gh_qp_cms_alligator_timing_rot` | 2024-05-07 | `招商证券` | `timing_regime` | 6 | — | 鳄鱼线指数择时及轮动（**拦截组合策略缺 `.shift(1)` 前视及 AO `(H-L)/2` 笔误**） |
+| `gh_qp_hczq_lhb_dist_timing01` | 2022-06-17 | `华创证券` | `timing_regime` | 2 | — | 特征分布建模择时一：龙虎榜机构（**拦截重复计入、漏做空端与零手续费**） |
+| `gh_qp_hczq_vol_dist_timing02` | 2022-08-05 | `华创证券` | `timing_regime` | 3 | — | 特征分布建模择时二：成交量做空（2020–2022 样本外失效；**拦截 `trade_long` 反转等 Bug**） |
+| `gh_qp_sws_ma_channel_timing` | 2018-04-10 | `申万宏源` | `timing_regime` | 4 | `2153325` | 均线交叉结合通道突破择时（**拦截 `>=` 出场反转、HIGH 止损与夏普漏 `√250` 虚高 15.8×**） |
+| `pdf_ctsec_spark13_rating_upgrade_event` | 2020-05-12 | `财通证券` | `event_driven` | 5 | — | 星火 13：分析师评级上调事件驱动 Alpha（审计原文笔误“单边 3%”） |
+| `pdf_ctsec_spark14_event_in_multifactor` | 2020-06-02 | `财通证券` | `event_driven` | 3 | — | 星火 14：将事件驱动融入因子选股与指数增强组合 |
+| `pdf_axzq_multiasset05_northbound_flow` | 2021-12-09 | `安信证券` | `sector_style_rotation` | 5 | `4692482` | 多资产策略之五：北向+主力资金流（审计表 3/表 5 冲突与样本内网格过拟合） |
+| `gh_qp_tfzq_adaptive_risk_enh` | 2018-07-05 | `天风证券` | `portfolio_risk` | 4 | — | 自适应风控指数增强（**拦截 `RankIC` 漏 `.shift(1)` 及不可行约束致 129 期全退回基准等 7 处 Bug**） |
+| `gh_qp_gtja_cck_herding_timing` | 2018-11-28 | `国泰君安` | `timing_regime` | 3 | `3524636` | CCK 羊群效应择时（**拦截截面误替滚动时序回归与全样本前视阈值等 7 处 Bug**） |
 
 ---
 
