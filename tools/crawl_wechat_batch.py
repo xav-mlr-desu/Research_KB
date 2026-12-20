@@ -615,7 +615,7 @@ async def _persist_article(
     md_path.write_text("\n".join(header) + body_md, encoding="utf-8")
 
     links, mentions = extract_links_and_mentions(content_html, title, doc_id, biz)
-    institution = normalize_institution(mp_name or target_mp_name, author)
+    institution, _ = normalize_institution(raw_broker=author, channel=mp_name or target_mp_name)
 
     rec = {
         "doc_id": doc_id,
