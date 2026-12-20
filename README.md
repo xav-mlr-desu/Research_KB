@@ -8,11 +8,11 @@
 
 | 资产 | 文件路径 | 规模 | 说明 |
 | :--- | :--- | ---: | :--- |
-| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,600` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
-| **Tier-1 图表核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `80` 篇 | `78` 篇开源证券微信精读 + `2` 篇华泰期货 PDF 合集精读（覆盖 4 份原件，8 篇重叠历史报告已去重合并） |
-| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,600` 篇 | `80` Tier-1 + `1` 因子日历合集 + `16,519` 历史卖方研报（自动从标题/摘要/域名补回 `2,681` 篇缺失机构名） |
-| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `3,619` 张 | `302` Tier-1 图表核验 + `2,404` 券商提取（14 张已标 `superseded_by_curated`）+ `913` 因子日历审计（含 **69** 个期货原生因子） |
-| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `302` 张 | 全量公式与图表核验 |
+| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,603` 篇 | 含 `reports`/`factors`/`doc_aliases`/`archetypes`/`syntheses` 与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析） |
+| **Tier-1 图表核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `83` 篇 | `81` 篇开源证券微信精读 + `2` 篇华泰期货 PDF 合集精读（覆盖 4 份原件，8 篇重叠历史报告已去重合并） |
+| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,603` 篇 | `83` Tier-1 + `1` 因子日历合集 + `16,519` 历史卖方研报（自动从标题/摘要/域名补回 `2,681` 篇缺失机构名） |
+| **统一跨资产因子卡片库** | `catalog/factors_unified.jsonl.gz` | `3,633` 张 | `316` Tier-1 图表核验 + `2,404` 券商提取（14 张已标 `superseded_by_curated`）+ `913` 因子日历审计（含 **69** 个期货原生因子） |
+| **Tier-1 精读因子卡** | `catalog/factors_curated.jsonl` | `316` 张 | 全量公式与图表核验 |
 | **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
 | **全景专题综述** | `syntheses/*.md` | `4` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录与 2024–2026 券商增量综述 |
 | **实证基准台账** | `catalog/empirical_benchmarks/calendar_107_orth34_l2.json` | `107` 卡 | 34 因子全栈正交 + 严苛 L2 消融结论 |
@@ -96,7 +96,7 @@ python3 /home/xav/project/Research_KB/tools/validate_kb.py
 ```text
 Research_KB/
 ├── schema/                 # v2.0 9 轴 MECE 受控词表与机构归一化
-├── digests/                # 80 篇 Tier-1 图表核验精读 Markdown（v2.0 YAML frontmatter）
+├── digests/                # 83 篇 Tier-1 图表核验精读 Markdown（v2.0 YAML frontmatter）
 ├── syntheses/              # 4 篇 2015–2026 跨资产专题全景综述
 ├── catalog/
 │   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）
