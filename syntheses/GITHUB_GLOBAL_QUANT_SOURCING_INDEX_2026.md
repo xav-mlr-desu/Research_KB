@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G9 合计新增 **148 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9 纯策略专场: 20），全库研报升至 **231 篇 Tier-1 精读**（88 篇 `broker_pdf` + 81 篇开源证券微信 + 62 篇 `academic_paper`；其中 **147 篇 / 63.6%** 为非单因子策略/择时/组合/AI/套利/事件/配置研究；**52 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **681 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `997` 张）与 `broker_extracted`（`2,404` 张，含 `39` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,314` 张**，去重有效 **`4,275` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-7821dd67e3e0`）。  
+> **本次入库成果**：Wave G1–G10 合计新增 **168 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9 纯策略专场: 20 + G10 纯策略专场二: 20），全库研报升至 **251 篇 Tier-1 精读**（103 篇 `broker_pdf` + 81 篇开源证券微信 + 67 篇 `academic_paper`；其中 **广义策略/执行/组合风控 `134` 篇 / 53.4%**，完整策略 `92` 篇已超 `alpha_factor` `85` 篇；**61 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **762 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,078` 张）与 `broker_extracted`（`2,404` 张，含 `39` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,395` 张**，去重有效 **`4,356` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-bba6b7e4f475`）。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
@@ -240,6 +240,30 @@
 | `pdf_axzq_multiasset05_northbound_flow` | 2021-12-09 | `安信证券` | `sector_style_rotation` | 5 | `4692482` | 多资产策略之五：北向+主力资金流（审计表 3/表 5 冲突与样本内网格过拟合） |
 | `gh_qp_tfzq_adaptive_risk_enh` | 2018-07-05 | `天风证券` | `portfolio_risk` | 4 | — | 自适应风控指数增强（**拦截 `RankIC` 漏 `.shift(1)` 及不可行约束致 129 期全退回基准等 7 处 Bug**） |
 | `gh_qp_gtja_cck_herding_timing` | 2018-11-28 | `国泰君安` | `timing_regime` | 3 | `3524636` | CCK 羊群效应择时（**拦截截面误替滚动时序回归与全样本前视阈值等 7 处 Bug**） |
+
+### Wave G10：纯策略专场二——拥挤度轮动/固收+/cGAN配置/DRL/协整配对/尾部风险/择时（20 篇 / 81 卡）
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 策略亮点与代码审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `pdf_gfzq_crowd_ind_mom_2021` | 2021-07-09 | `广发证券` | `sector_style_rotation` | 4 | — | 考虑拥挤度的细分行业动量策略（102 申万二级，年化 `41.46%` / IR `1.35`，注全样本过拟合提示） |
+| `pdf_cindasc_crowd_ind_rot_2022` | 2022-06-09 | `信达证券` | `sector_style_rotation` | 5 | `4871239` | 基于拥挤度判断的行业轮动（PCA 吸收率中心度 + 95 分位预警；日频 vs 月频差异） |
+| `pdf_htsc_fund_rot08_prosperity_ind` | 2020-11-05 | `华泰证券` | `sector_style_rotation` | 6 | `4372213` | 基本面轮动 08：景气度视角行业配置（190→17 信号，月度年化 `19.26%` / 胜率 `68.22%`） |
+| `pdf_htsc_fi_plus_2021` | 2021-03-12 | `华泰证券` | `asset_allocation_fof` | 3 | `4456910` | 固收+：跨越牛熊的一站式投资工具 v3.3（四因子选基与筛选漏斗；审计 Hurst 缺项） |
+| `pdf_htsc_ai45_cgan_alloc` | 2021-04-19 | `华泰证券` | `ai_ml_infrastructure` | 4 | `4487959` | 人工智能 45：cGAN 应用于资产配置（WGAN-GP + LHS 后验协方差 → 风险平价） |
+| `arxiv_2011_09607` | 2022-03-02 | `Columbia_AI4Finance_NYUSH` | `ai_ml_infrastructure` | 4 | — | FinRL DRL 自动股票交易框架（TD3/DDPG + 湍流门禁；多股 SR `1.38/1.28`） |
+| `paper_tadi_2021_coint_pairs` | 2021-09-22 | `CY_Cergy_Paris_University` | `derivatives_arb` | 4 | — | 动态协整配对/篮子交易（BitMEX 1m Johansen SR `7.94`，**揭示返佣占利润 56.25%**） |
+| `paper_bayraktar_2009_illiquid_exec` | 2009-02-15 | `UMich_UCSB` | `microstructure_execution` | 4 | — | 非流动性市场脉冲控制最优执行（隐马尔可夫贝叶斯信念更新） |
+| `arxiv_2111_04311` | 2023-02-17 | `XJTLU_TexasTech` | `portfolio_risk` | 3 | — | Mean-CVaR-Skewness 闭式 QP（NMVM 分布，CVaR 相对误差 `<0.09%`） |
+| `paper_ahmadi_2017_evar_portfolio` | 2017-08-18 | `Amirkabir_University_of_Technology` | `portfolio_risk` | 3 | — | Entropic VaR（EVaR-PD）样本规模无关凸组合优化求解器 |
+| `gh_qp_zts_rounding_bottom_pattern` | 2021-12-31 | `中泰证券` | `timing_regime` | 3 | — | 技术分析算法二：识别“圆弧底”（**拦截 `abs(mean)` 抵消波动、`ll`/`EMA200` 偏差**） |
+| `gh_qp_gfzq_higher_moment_timing` | 2015-05-20 | `广发证券` | `timing_regime` | 3 | — | 指数高阶矩择时（**拦截 `cum90rate` 1 日前视、`EMA[-1]` 回绕与死止损**） |
+| `gh_qp_hczq_vol_price_resonance_timing` | 2019-02-21 | `华创证券` | `timing_regime` | 3 | `3657034` | 成交量的奥秘：另类价量共振择时（**审计 HMA 替代与 IR 漏 `√252`、大小写列 Bug**） |
+| `gh_qp_nesc_diffusion_timing01` | 2019-09-24 | `东北证券` | `timing_regime` | 4 | `3930103` | 扩散指标择时研究之一（**拦截 `2020-04-30` 幸存者偏差与 5 处复制粘贴 Bug**） |
+| `gh_qp_guosen_tv_sharpe_timing` | 2012-07-26 | `国信证券` | `timing_regime` | 4 | — | 时变夏普率择时（**拦截年化 rf 减月收益、`shift(-1)` 前视致 `R²=-1695.134`**） |
+| `pdf_htsc_cyc_timing03_global_alloc` | 2017-06-13 | `华泰证券` | `asset_allocation_fof` | 3 | `4036656` | 周期择时 3：全球多市场择时配置（11 国股指投票，年化 `7.32%` / SR `0.8359`） |
+| `pdf_htsc_rp_pitfalls_2020` | 2020-11-16 | `华泰证券` | `asset_allocation_fof` | 4 | — | 风险平价常见理解误区剖析（完整协方差尾部均衡；国债 28× 杠杆零融资费预警） |
+| `pdf_htsc_rb_budget_alloc_2020` | 2020-02-25 | `华泰证券` | `timing_regime` | 5 | `4170481` | 风险预算分配方式研究（TB 容忍偏差 + Target2/Target4 动态预算） |
+| `pdf_htsc_vol_turn_bullbear_2019` | 2019-09-27 | `华泰证券` | `timing_regime` | 4 | `3933138` | 波动率与换手率构造牛熊指标（`BB_250` 配 20/60 双均线，沪深300 年化 `15.81%`） |
+| `pdf_gfzq_northbound_strategy_2022` | 2022-03-04 | `广发证券` | `alpha_factor` | 8 | — | 北向选股全攻略：因子与三大策略组合（提示 2024 披露规则变更后迁移路径） |
 
 ---
 
