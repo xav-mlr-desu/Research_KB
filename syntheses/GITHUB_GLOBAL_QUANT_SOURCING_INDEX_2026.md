@@ -2,8 +2,8 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G12 合计新增 **208 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80），全库研报升至 **291 篇 Tier-1 精读**（132 篇 `broker_pdf` + 81 篇开源证券微信 + 78 篇 `academic_paper`；其中 **广义策略/执行/组合风控 `168` 篇 / 57.7%**，完整策略 `116` 篇 vs `alpha_factor` `90` 篇；**78 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **932 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,248` 张，可迁移期货突破 **1,008** 张）与 `broker_extracted`（`2,404` 张，含 `44` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,565` 张**，去重有效 **`4,521` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-d6836905381a`）。  
-> **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
+> **本次入库成果**：Wave G1–G13 合计新增 **228 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20），全库研报升至 **311 篇 Tier-1 精读**（137 篇 `broker_pdf` + 81 篇开源证券微信 + 91 篇 `academic_paper` + 2 篇 `internal_synthesis`；**79 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **979 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,295` 张，可迁移期货突破 **1,046** 张）与 `broker_extracted`（`2,404` 张，含 `44` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,612` 张**，去重有效 **`4,568` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-755511d3e8e0`）。  
+> **上游仓库清零进度**：(1) **arXiv PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量逐首页核验：54 篇已精读/重复 + 13 篇 Wave G13 完结 + **33 篇错标非金融/无关论文拦截归档**，含扫描件 `42_` 实为 NBER WP 6310 经常账户赤字论文）。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
 ---
@@ -312,6 +312,32 @@
 | `gh_qp_gfzq_cgo_disposition_2017` | 2017-07-07 | `广发证券` | `alpha_factor` | 4 | `3739511`/`3742105` | CGO 处置效应与风险偏好（**拦截 `expanding(15)`+`high.min()` 与 `iloc[1:]` 误删 `CGO_20`**） |
 | `gh_qp_axzq_northbound_ability_2020` | 2020-06-24 | `安信证券` | `timing_regime` | 5 | — | 北向资金交易能力检验（**拦截阈值反转致滞回死区塌缩、无 `shift(-1)` 前视**） |
 | `gh_qp_htsc_ffscore_value_2017` | 2017-02-09 | `华泰证券` | `alpha_factor` | 4 | `3732699` | 华泰 FFScore 基本面量化（**拦截 `end_date!="2200-01-01"` 反转滤除活跃股、`roa2` 缺括号**） |
+
+### Wave G13：`CTA-Quant-Papers` 全仓清零（13 篇）+ `QuantsPlaybook` 7 大专题代码审计（20 篇 / 47 卡）
+*清零说明：`CTA-Quant-Papers` 全部 100 份 PDF 经逐首页/PNG 视觉核验完毕——共 33 篇文件名错标无关论文（含 `23_/25_/30_/31_–34_/36_–37_/39_–43_/45_–46_/51_/53_/56_–57_/65_/69_/77_/79_–83_/85_/88_/90_/95_/97_/99_`，其中扫描件 `42_` 实为 NBER WP 6310 宏观赤字论文）已明确跳过不入库；全部真品金融论文已 100% 清零。*
+
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 策略亮点与代码审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `paper_mason_2024_enhanced_mom_tft` | 2024-05-01 | `Columbia_University` | `ai_ml_infrastructure` | 3 | — | Enhanced Momentum Transformers（多尺度回看 + 局部卷积 + 软切换，50 期货组合） |
+| `arxiv_1603_08604` | 2016-07-18 | `Illinois_Tech_Northwestern` | `ai_ml_infrastructure` | 3 | — | Classification-Based Financial Markets Prediction Using DNNs（43 CME 期货 5m 分类） |
+| `arxiv_2501_16697` | 2025-02-25 | `Peking_University` | `timing_regime` | 3 | — | 中国花生期货（郑商所 PK）与跨品种关联网络溢出分析 |
+| `arxiv_1309_1492` | 2013-09-05 | `Czech_Academy_of_Sciences` | `market_survey` | 3 | — | Commodity Futures and Market Efficiency（25 全球商品长记忆 Hurst 与效率指数） |
+| `arxiv_2404_01641` | 2024-04-02 | `ECUST_WUT` | `timing_regime` | 3 | — | RMT + GJR-GARCH-MIDAS 地缘政治风险对 CBOT 四大主粮波动率冲击 |
+| `arxiv_1802_05016` | 2019-02-14 | `Oxford_Maths` | `portfolio_risk` | 2 | — | Multilevel Nested Simulation for VaR/CVaR（自适应样本分配降复杂度至 $O(\varepsilon^{-2})$） |
+| `paper_sato_2019_modelfree_rl_portfolios` | 2019-05-03 | `Independent_Quant_Sato` | `market_survey` | 1 | — | Model-Free RL for Financial Portfolios 综述（状态/奖励/过拟合系统盘点） |
+| `arxiv_2408_10255` | 2024-08-22 | `IDEA_Research` | `ai_ml_infrastructure` | 2 | — | Large Investment Model（LIM：多模态投资大模型架构与范式综述） |
+| `arxiv_2201_01770` | 2022-01-05 | `Westlake_Univ_UCD` | `ai_ml_infrastructure` | 2 | — | NumHTML：面向电话会议多模态（文本+音频）数值感知层级 Transformer |
+| `arxiv_2204_02623` | 2023-02-22 | `Nankai_Univ_OrientSec` | `ai_ml_infrastructure` | 1 | — | AttCLX 混合模型审计（**反面警示：单股拟价无策略、表 III/IV 错标、R² 错写**） |
+| `paper_zuo_2024_emoji_crypto_sentiment` | 2024-03-01 | `Fudan_NYCU_Humboldt` | `alpha_factor` | 2 | — | Emoji Driven Crypto Reactions（GPT-4 转译+BERT 情绪；**警示语料时间穿越**） |
+| `arxiv_2402_12659` | 2024-06-19 | `TheFinAI_WHU_Manchester` | `market_survey` | 2 | — | FinBen 36 数据集金融 LLM 全景评测（界定 IE/SA 强 vs 直接预测/表格风控失效边界） |
+| `arxiv_1912_04492` | 2019-11-14 | `Quantigic_Solutions` | `market_survey` | 4 | — | 151 Trading Strategies（闭式公式百科：商品展期/价值/偏度/COT/OU/期货反转与久期对冲） |
+| `gh_qp_zts_icu_ma_timing` | 2023-04-12 | `中泰证券` | `timing_regime` | 2 | — | ICU 均线择时（**反证真实费率下 N=5 彻底失效退化为 N=120，拦截同日收益前视 Bug**） |
+| `gh_qp_hyzq_sae_index_timing` | 2026-02-02 | `华源证券` | `timing_regime` | 2 | — | 稀疏自编码器 SAE 宽基择时（**揭示 reflect 小波边界要点；复现中证 500 多空降为 28.5%/SR 1.33**） |
+| `gh_qp_zszq_gold_stock_beta_2022` | 2022-08-20 | `浙商证券` | `event_driven` | 2 | — | 金股 Beta 胜率增强（**拦截表 3 错算、当月收益滚入后验致命前视及行业价误读个股价 Bug**） |
+| `gh_qp_hxzq_ind_volprice_rot_2022` | 2022-08-22 | `华西证券` | `sector_style_rotation` | 4 | `4960769` | 11 行业量价轮动（**拦截 2 项符号反转 Bug；审计全 ETF 池正 IC 却惨亏 -70%/-82% 陷阱**） |
+| `gh_qp_dwzq_shadow_ubl_2020` | 2020-06-19 | `东吴证券` | `alpha_factor` | 3 | — | 上下影线综合因子 UBL（纯净 UBL 复现稳健 IC -0.028；**拦截除零 inf 污染与基准错位 1 月**） |
+| `gh_qp_hq_momentum_2021` | 2021-01-27 | `QuantsPlaybook` | `alpha_factor` | 2 | — | 高质量动量中证 500 实证（Mom+换手std+MAX+剔涨停；**审计 1 日错配与 2017–2018 失效**） |
+| `gh_qp_vol_ivr_timing_2021` | 2021-03-17 | `QuantsPlaybook` | `timing_regime` | 1 | — | FF3 特异度 IVR 择时审计（**拦截 6 个月成分股前视、非时序 CV 过拟合、阈值倒挂与旧变量串台**） |
 
 ---
 
