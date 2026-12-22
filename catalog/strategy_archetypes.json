@@ -85,7 +85,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 435,
-      "report_count": 691,
+      "report_count": 693,
       "broker_count": 60,
       "latest_year": "2026",
       "top_anchors": [
@@ -150,7 +150,7 @@
         "BANK_DORMANT_SOFTMOE 实证警告：A股非平稳截面下高自由度动态门控易过度外推导致风格切换连踩错，优先改为低维结构信号或稳健静态集成。"
       ],
       "legacy_report_count": 228,
-      "report_count": 433,
+      "report_count": 434,
       "broker_count": 45,
       "latest_year": "2026",
       "top_anchors": [
@@ -213,7 +213,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 211,
-      "report_count": 368,
+      "report_count": 370,
       "broker_count": 53,
       "latest_year": "2026",
       "top_anchors": [
@@ -276,7 +276,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 199,
-      "report_count": 1510,
+      "report_count": 1520,
       "broker_count": 31,
       "latest_year": "2026",
       "top_anchors": [
@@ -528,7 +528,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 61,
-      "report_count": 128,
+      "report_count": 129,
       "broker_count": 14,
       "latest_year": "2026",
       "top_anchors": [
@@ -654,7 +654,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 33,
-      "report_count": 66,
+      "report_count": 67,
       "broker_count": 17,
       "latest_year": "2026",
       "top_anchors": [
@@ -845,7 +845,7 @@
         "BANK_DORMANT_BLOCK 实证警告：2017减持新规后大宗机构折价20d实测MDD -62.15%且超额转负，须过滤过桥减持或只作辅助特征。"
       ],
       "legacy_report_count": 111,
-      "report_count": 142,
+      "report_count": 141,
       "broker_count": 29,
       "latest_year": "2026",
       "top_anchors": [
@@ -908,7 +908,7 @@
       "priority_score": 67.8,
       "dormant_warnings": [],
       "legacy_report_count": 3,
-      "report_count": 196,
+      "report_count": 197,
       "broker_count": 3,
       "latest_year": "2026",
       "top_anchors": [
@@ -950,7 +950,7 @@
       "priority_score": 65.0,
       "dormant_warnings": [],
       "legacy_report_count": 779,
-      "report_count": 1510,
+      "report_count": 1520,
       "broker_count": 90,
       "latest_year": "2026",
       "top_anchors": [
@@ -1013,7 +1013,7 @@
       "priority_score": 65.0,
       "dormant_warnings": [],
       "legacy_report_count": 46,
-      "report_count": 92,
+      "report_count": 93,
       "broker_count": 19,
       "latest_year": "2026",
       "top_anchors": [
@@ -1202,7 +1202,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 104,
-      "report_count": 196,
+      "report_count": 197,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -1392,7 +1392,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 60,
-      "report_count": 79,
+      "report_count": 80,
       "broker_count": 17,
       "latest_year": "2026",
       "top_anchors": [

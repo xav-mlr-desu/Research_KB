@@ -2,8 +2,8 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G13 合计新增 **228 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20），全库研报升至 **311 篇 Tier-1 精读**（137 篇 `broker_pdf` + 81 篇开源证券微信 + 91 篇 `academic_paper` + 2 篇 `internal_synthesis`；**79 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **979 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,295` 张，可迁移期货突破 **1,046** 张）与 `broker_extracted`（`2,404` 张，含 `44` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,612` 张**，去重有效 **`4,568` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-755511d3e8e0`）。  
-> **上游仓库清零进度**：(1) **arXiv PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量逐首页核验：54 篇已精读/重复 + 13 篇 Wave G13 完结 + **33 篇错标非金融/无关论文拦截归档**，含扫描件 `42_` 实为 NBER WP 6310 经常账户赤字论文）。  
+> **本次入库成果**：Wave G1–G14 合计新增 **244 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20 + G14: 16），全库研报升至 **327 篇 Tier-1 精读**（151 篇 `broker_pdf` + 81 篇开源证券微信 + 92 篇 `academic_paper` + 3 篇 `internal_synthesis`；**86 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **1,001 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,317` 张，可迁移期货突破 **1,062** 张）与 `broker_extracted`（`2,404` 张，含 `53` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,634` 张**，去重有效 **`4,581` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-ce78780d3e76`）。  
+> **上游仓库清零进度**：(1) **arXiv PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量核验，拦截 33 篇错标非金融论文）；(3) **`QuantsPlaybook` 100% 高价值专题清零**（补齐申万大师 13 与开源评论 91 代码审计）；(4) **`SellSide-Multifactor-Replication` 100% 清零**（并入 15 因子实证论文与回测代码全审计）；(5) **`Quant-Report` 财通星火 01–14 与海通高频 L2/Barra 核心系列 100% 清零**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
 ---
@@ -338,6 +338,28 @@
 | `gh_qp_dwzq_shadow_ubl_2020` | 2020-06-19 | `东吴证券` | `alpha_factor` | 3 | — | 上下影线综合因子 UBL（纯净 UBL 复现稳健 IC -0.028；**拦截除零 inf 污染与基准错位 1 月**） |
 | `gh_qp_hq_momentum_2021` | 2021-01-27 | `QuantsPlaybook` | `alpha_factor` | 2 | — | 高质量动量中证 500 实证（Mom+换手std+MAX+剔涨停；**审计 1 日错配与 2017–2018 失效**） |
 | `gh_qp_vol_ivr_timing_2021` | 2021-03-17 | `QuantsPlaybook` | `timing_regime` | 1 | — | FF3 特异度 IVR 择时审计（**拦截 6 个月成分股前视、非时序 CV 过拟合、阈值倒挂与旧变量串台**） |
+
+### Wave G14：`QuantsPlaybook` / `SellSide-Multifactor-Replication` / Barra / 财通星火 / 海通 L2 收口（16 篇 / 22 卡）
+*早停跳过冗余/一致报告清单（节约约 120+ 页重复阅读）：`Quant-Report` 重复星火 01–04、`20221129-华宝证券`（G12 已读）、`20181013-东北 CNE6`（编码损坏+重叠西南 CNE6）、`20190620-渤海 CNE6`（与星火 03+西南 CNE6 一致）、`20180830-中信建投 Barra` & `20201103-中银 CNE5 上`（基础概念重叠）、`海通选股 17 正交`（被光大 10+海通 26 覆盖）、`国信深度学习时序综述`（教材级综述）、`中特估` 9 份主题研报；同时审计纠偏 `Quant-Report/量价_level2/海通证券/` 下误归类的东方证券因子选股 79。*
+
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 核心亮点与审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `gh_qp_sws_master13_robert_reich_fcf_2015` | 2015-10-19 | `申万宏源` | `alpha_factor` | 2 | — | 大师系列十三：罗伯特·瑞克自由现金流选股（**拦截 `close/fcff` $10^9$ 量纲错配、负 FCF 排序反转与跨股 `.rolling(4)` 污染**） |
+| `gh_qp_kysec_comment91_ma_convergence_2024` | 2024-04-14 | `开源证券` | `alpha_factor` | 2 | `5584581` | 量化评论 91：均线收敛与发散（**审计 `src/preprocess.py` Decimal 崩溃与 1d 未中性化口径差异**） |
+| `gh_ss_fz_hf_empirical_audit_2026` | 2026-01-15 | `SellSide_Multifactor_Replication` | `alpha_factor` | 1 | — | 方正 15 高频因子实证论文与回测代码全审计（`fct_backtest改进版.py` 逐行核验） |
+| `paper_msci_cne5_descriptor_details_2013` | 2013-09-01 | `MSCI` | `portfolio_risk` | 1 | — | MSCI Barra CNE5 官方 10 风格 / 21 描述子权威定义圣经 |
+| `pdf_swsc_barra_cne6_2019` | 2019-02-26 | `西南证券` | `portfolio_risk` | 2 | `3660259` | Barra CNE6 全面解读与残差 20 日均值/标准差特质 Alpha（`R²=33.63%`） |
+| `pdf_boci_barra_cne5_critique_2020` | 2020-11-10 | `中银证券` | `portfolio_risk` | 1 | — | Barra CNE5 思考（下）：市场联动离散度 `Rho` 与 CNE5 调整 $R^2$ 强周期共振（相关 `75%`） |
+| `pdf_glsc_barra_cne6_cycle_2021` | 2021-11-27 | `国联证券` | `sector_style_rotation` | 1 | `4685189` | 周期内 Barra-CNE6 适用探析：金融/经济双周期驱动规模与纯成长轮动（警示双边 HP 滤波前视） |
+| `pdf_ctsec_spark04_brinson_barra_2019` | 2019-04-10 | `财通证券` | `portfolio_risk` | 2 | `3702720` | 星火 04：始于 Brinson 归于 Barra 收益归因与 Menchero $x\text{-}\sigma\text{-}\rho$ 可加风险归因 |
+| `pdf_ctsec_spark07_fmp_alpha_combine_2019` | 2019-09-10 | `财通证券` | `portfolio_risk` | 1 | — | 星火 07：最小波动因子组合映射合成与 Qian 压缩 Max-ICIR 合成（IR `3.58` / 回撤 `5.10%`） |
+| `pdf_ctsec_spark10_robust_beta_2020` | 2020-02-18 | `财通证券` | `portfolio_risk` | 1 | — | 星火 10：252 日 EWMA + Vasicek 行业先验贝叶斯压缩 Beta（RMSE `0.477`；标表 3 笔误） |
+| `pdf_ctsec_spark11_sue_reversal_2020` | 2020-03-04 | `财通证券` | `alpha_factor` | 2 | `4178972` | 星火 11：PIT 快报+预告 SUE3（IR `3.89`）与反转双变量融合（空头 `-19.12%`；标 D0/D9 文字反写） |
+| `pdf_ctsec_spark12_quality_growth_2020` | 2020-03-10 | `财通证券` | `alpha_factor` | 1 | `4183996` | 星火 12：从质量到同比质量增长（IR `2.54` / 回撤 `4.07%` / 2010–2020 全正；复合 IR `2.36`） |
+| `pdf_htsec_hf26_weight_ortho_timing_2017` | 2017-10-09 | `海通证券` | `portfolio_risk` | 1 | — | 选股因子 26：Max-IC 加权、FWL 正交与 Qian 条件择时的 Fama-MacBeth OLS 统一等价定理 |
+| `pdf_htsec_hf76_dl_hf_mining_2021` | 2021-12-28 | `海通证券` | `ai_ml_infrastructure` | 1 | — | 选股因子 76：30m 高频张量 GRU+NN 周度因子（正交 ICIR `9.26` / 中证 500 指增提至 `31.9%`） |
+| `pdf_dfzq_factor79_bigorder_alpha_2021` | 2021-10-27 | `东方证券` | `alpha_factor` | 2 | — | 因子选股 79：逐笔还原早盘大单买入占比与主动大单涨跌幅（**纠偏海通目录误归类**；12m 平滑仍 `7.17%` IC） |
+| `pdf_htsec_fintech03_factor_platform_2019` | 2019-06-17 | `海通证券` | `ai_ml_infrastructure` | 1 | `3783814` | 金融科技（三）：递归计算图因子引擎与逐笔 `TotalBidAmount`（正交 RIC IR `3.54`；标表 4 Barra 笔误） |
 
 ---
 
