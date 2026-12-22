@@ -52,7 +52,7 @@ methodology:
 - cross_sectional_sorting
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2012/广发证券/2012-11-16_gfzq_mf14_contextual_alpha.md
 abstract: 广发证券多因子 Alpha 系列之十四创立国内极具影响力的“情景分析（Contextual）多因子模型”，将前篇单对单附加变量推广为全局矩阵乘法 f_i = F_i' * C * d_i（个股暴露向量 × 因子情景权重矩阵 × 个股多维情景隶属向量），实现“大股票重估值盈利、小股票重价量流动性”的千股千面定制打分。通过定量定义分层强度 DEV_i = mean_j std([IC_j, IC_ij+, IC_ij-])，自动遴选 6 大分层因子（ROE、总资产增长率、1M 成交额、1M 反转、流通市值、EP）拆出 12 种情景，并以连续三次函数平滑映射个股隶属度（消除离散分档断层）。中证 800 实证（2007.03–2012.10，双边 0.3%，IF 当月合约对冲）显示：情景加权模型全样本年化 26.7%、最大回撤 15.4%，在样本内（IR 1.59 vs 等权 1.39 / IC 加权 1.25）与样本外（IR 0.77 vs 0.65 / 0.64）均全面胜出，且在 2007–2012 连续 6 个年度中每一年均跑赢等权基准。
 ---

@@ -57,7 +57,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3702720'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/财通证券/2019-04-10_ctsec_spark04_brinson_barra_attr.md
 abstract: 财通证券“星火”系列第 4 篇完成多因子风险系统三大模块（收益/风险/归因）的收官拼图，系统打通基于持仓的 Brinson 收益归因、Barra 行业+风格收益归因与 Menchero(2010) x-sigma-rho 风险归因。报告先以自下而上个股分解严格证明：仅含行业哑变量的多因子收益归因与改进版 Brinson-Fachler（BF）模型完全等价；随后引入十大 Barra 风格因子，在两只真实沪深 300 指增基金（2019-01）上揭示惊人反差——原 Brinson 将组合 A 的 -3.17% 超额归为 -1.27% 行业配置与 -1.90% 选股，引入风格后实为 -2.66% 风格错配（规模低配 -1.04 致损 -3.31%）与仅 -0.52% 选股；组合 B（+0.60%）则由 +0.52% 伪选股翻转为 +1.17% 风格正贡献与 -0.57% 负选股。风险端提出可加性三要素分解 σ(R) = Σ x_k·σ(r_k)·ρ(r_k,R)，与全协方差边际风险分解（MCR）相关性高达 95%，并精确拆解组合主动暴露、因子自身波动与因子-组合相关性三大风险源。
 ---

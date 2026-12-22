@@ -51,7 +51,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/财通证券/2019-09-10_ctsec_spark07_fmp_alpha_combine.md
 abstract: 财通证券“星火”系列第 7 篇系统推导并实证对比了三类因子模拟组合（简单因子组合、纯因子组合、最小波动因子组合 Ω_k^MV = V^{-1}X_k / (X_k'V^{-1}X_k)）及四类 Alpha 因子合成方法（等权、Qian 2007 样本协方差 Max-ICIR、Qian 压缩协方差 Max-ICIR、以及借鉴 Menchero & Lee 2015 的最小波动因子组合资产配置法）。理论证明第 k 个因子的最小波动组合与其他因子的纯因子组合严格零相关，从而可将“求解 K 个 Alpha 因子权重 v_k”等价转化为“对 K 个最小波动因子组合做均值-方差配置 w_k”再映射回 v_k = (1/s_k)Σ G_{kj}^{-1} α_j^{MV}。实证检验 10 大风格三类组合，证实纯因子与最小波动组合 IR 全面压倒简单因子组合；以 Growth/Liquidity/SizeNL/ResVol 4 因子合成多空测试显示：QianShrink 录得最高信息比率 3.58（年化 37.10%、月胜率 87.78%），而最小波动因子组合法（MV）实现最低年化波动（9.72%）与最小最大回撤（5.10%，IR 3.41），显著优于等权（IR 2.40、回撤 11.11%）。
 ---

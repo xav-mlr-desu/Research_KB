@@ -53,7 +53,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3946053'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/光大证券/2019-10-18_ebscn_mf26_fin_data_scan.md
 abstract: 光大证券多因子系列之二十六（完全涵盖并延伸第 14/15/16 篇）建立“个股近 8 季度时序标准化 OLS 残差”通用框架：对任意两项财务科目做单股时序回归 FundaY = beta * FundaX + eps，取最新一期残差 eps_T 并做行业市值中性化，精准剥离科目间内生线性联动并提纯边际超预期。报告首先跟踪前期三大手工构造因子的 15 个月样本外（2018.07–2019.09）表现：RROC（营收~成本）IC 3.85%/IR 0.75（胜率 80%）、LPNP（净利~营业外+职工薪酬）IC 2.73%/IR 0.47（80%）、OCFA（成本~固定资产）IC 1.33%/IR 0.50（73%）；随后对 209 个财务科目实施 209×208=43,472 对穷举扫描（2009.02–2018.09），挖掘出营业利润~EBIT（IC 3.54%/IR 0.885）、营业利润~毛利（3.98%/0.88）、净利润~销售收现/营收（3.72%/0.848）、营业总成本/总收入~盈余公积金（-3.10%/-0.789）、ROE~盈余公积金（3.74%/0.773）及预收款项~存货周转天数（1.93%/0.627）等高信噪比候选，并警示小样本数据挖掘风险。
 ---

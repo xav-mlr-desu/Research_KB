@@ -50,7 +50,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/industry-report/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2021/光大证券/2021-08-27_ebscn_northbound01_layered_profile.md
 abstract: 光大证券基于2020-08-17至2021-08-20港交所中央结算系统（CCASS）174家托管机构日度持股明细，提出北向资金“逐层画像”拆解框架。首先通过行业市值占比与对数市值分布论证陆股通标的更贴近中证800指数而非沪深300。静态画像显示北向资金（截至2021-08-20累计净流入14377.06亿元、持股市值2.42万亿元、占自由流通A股3.55%）明显超配食品饮料（+5.07pct）与家电（+4.78pct）、偏爱高市值高估值高盈利的蓝筹股（前50大持股占比54.14%）。剔除平均持股<10只的非重要机构后剩余119家（14家银行C类+105家券商B类），按机构日度换手率（VWAP成交额/前日收盘持仓市值）排序取前40%为交易型（均持仓97.53亿、均换手28.83%）、后40%为配置型（均持仓391.79亿、均换手1.67%）。总量上配置型一年累计净流入超4600亿而交易型随市场大幅波动。本报告侧重描述统计，未构建回测策略。
 ---

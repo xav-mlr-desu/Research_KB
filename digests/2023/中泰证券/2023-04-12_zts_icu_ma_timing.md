@@ -115,9 +115,9 @@ $$\text{ICUMvg}_t = \tilde{\mu}_{\text{online}} = \tilde{\mu}_{\text{RM}} + \til
    ```
    将含当日收盘价 `close[t]` 的信号与**当日同步收益率 `log(close[t]/close[t-1])`** 求相关系数（漏掉 `.shift(-1)`！），导致 `N=15, M=20` 的寻优目标被严重的同日前视相关性污染！
 3. **`OTO` 表达式恒为零（Cell 2）**：`OTO = "Ref($open,-1)/Ref($open,-1)-1"` 分子分母完全相同，输出全 0 序列（幸好后续未参与回测）。
-4. **异常静默返回 `0` 制造伪买点（`bt_icu_ind.py` L30）**：`except Exception: self.lines.icu[0] = 0`，一旦 `siegelslopes` 遇异常（如停牌/NaN），ICU 均线瞬间跌为 0，立刻触发 `close > 0` 假金叉买入！
-5. **文档与成交机制矛盾（`backtest.py` L69 vs `bt_strategy.py` L16/L39）**：`backtest.py` 强制开启 `cerebro.broker.set_coc(True)`（T 日收盘成交），而 `bt_strategy.py` docstring 与注释声称“T+1 日开盘买入/以下一日开盘价卖出”；且 `CrossOverStrategy` 注释误留“10日均线上穿5日均线”。
-6. **返回类型错误（`backtest.py` L111）**：`runstrat(..., method="sharpe")` 返回 Backtrader `OrderedDict` 而非标量 `float`，直接传入优化器会崩溃。
+4. **异常静默返回 `0` 制造伪买点（`bt_icu_ind.py` L33–L35）**：`except Exception: self.lines.icu[0] = 0`，一旦 `siegelslopes` 遇异常（如停牌/NaN），ICU 均线瞬间跌为 0，立刻触发 `close > 0` 假金叉买入！
+5. **文档与成交机制矛盾（`backtest.py` L70 vs `bt_strategy.py` L16/L44）**：`backtest.py` 强制开启 `cerebro.broker.set_coc(True)`（T 日收盘成交），而 `bt_strategy.py` docstring 与注释声称“T+1 日开盘买入/以下一日开盘价卖出”；且 `CrossOverStrategy` 注释误留“10日均线上穿5日均线”。
+6. **返回类型错误（`backtest.py` L116）**：`runstrat(..., method="sharpe")` 返回 Backtrader `OrderedDict` 而非标量 `float`，直接传入优化器会崩溃。
 
 ---
 

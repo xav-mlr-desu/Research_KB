@@ -54,7 +54,7 @@ methodology:
 - cross_sectional_sorting
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2017/光大证券/2017-11-20_ebscn_mf06_noise_trader_be.md
 abstract: 光大证券多因子系列之六将 Shefrin-Statman 行为资产定价模型（BAPM）落地 A 股，基于雪球网每日讨论热度前 10 股票构造市值加权的噪音交易者偏好组合 MDI_v1，定义个股行为偏差 BE_i = beta_CAPM - beta_BAPM。实证发现 99% 情形下 beta_BAPM < beta_CAPM（印证 A 股非有效市场）。对 BE 序列取过去 6 个交易日标准差构造的 BE_std_6 在 2011.01–2017.11 全 A 五分组下呈稳定负向选股能力：原始 IC -3.2%、IR -0.54、IC<0 胜率 74%、多空年化 7.40%（夏普 0.82、最大回撤 24.9%）；熊市显著占优（IC -5.2%/IR -0.69）。经 STD_1M/BP_LR/Mom_1M/市值/行业中性化后仍存独立增量（IC -1.55%、IR -0.49、多空年化 6.0%、Top100 等权年化超额 6.39%），但在 2017 年白马趋势市明显回撤（-18.37%）。
 ---

@@ -64,7 +64,7 @@ abstract: 浙商证券自 2020 年 1 月起搭建涵盖 37 字段、1,267 位分
 - **发布日期**：`2022-08-20`
 - **来源仓库**：`hugo2046/QuantsPlaybook`
 - **本地路径**：
-  - PDF：`raw_sources/github/track_b/QuantsPlaybook/D-组合优化/金股增强策略/参考/20220820-浙商证券-金股数据库及金股组合增强策略（一）.pdf`（12 页）
+  - PDF：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/金股增强策略/20220822_浙商证券_投资策略_金融工程深度：金股数据库及金股组合增强策略（一）.pdf`（12 页）
   - 代码：`金股增强策略.ipynb` 与 `scr/core.py` 等复现脚本
 - **核验口径**：通读全部 12 页 PDF 文本并逐行审计 `scr/core.py` 及 Notebook 实跑输出。
 

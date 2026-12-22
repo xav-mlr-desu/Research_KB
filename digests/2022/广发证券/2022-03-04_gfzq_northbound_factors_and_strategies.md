@@ -59,7 +59,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/industry-report/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2022/广发证券/2022-03-04_gfzq_northbound_factors_and_strategies.md
 abstract: 系统拆解港交所陆股通托管行口径北向资金（2016-11 至 2022-02-18）：外资银行主导配置盘（累计净流入 1.40 万亿、月双边换手 13.5%），外资券商主导交易盘（累计 0.14 万亿、月双边换手 76.1%、日净买入交易占比约 55%）。实证表明交易盘（外券）跨回看与调仓周期选股能力全面优于配置盘（外银），且长周期净流入多头 IR 优于短周期。针对净流入因子尾部非线性（空头组持仓占比高），提出“净流入最大抬升占比”因子，沪深 300 行业风格中性后 IC 由 0.022 升至 0.046、t 值由 2.97 升至 5.25、多空年化由 10.5% 升至 17.9%、夏普由 1.46 升至 2.27。三大月度策略组合（2017–2022-02-28）：（1）北向交易盘净流入动量 50 股年化 39.1%（超额 33.2%，IR 2.53，2021 样本外 42.8%）；（2）北向沪深 300 中性（行业偏离 ±3%）年化超额 19.1%（IR 2.27）；（3）北向业绩加速 30 股年化 34.2%（超额 28.4%，相对最大回撤仅 -7.4%，IR 2.17）。
 ---

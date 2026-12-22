@@ -55,7 +55,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3698466'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/光大证券/2019-04-04_ebscn_mf19_alpha3_fund_pool.md
 abstract: 光大证券多因子系列之十九发布 Alpha3.0 体系，核心范式由“全市场线性打分”转向“分行业基本面顺序筛选 50% 优质股票池 + 对称正交 + 24 个月滚动 Max-ICIR 合成 + 风险约束指增优化”。将全市场划分为 14 个行业板块执行差异化基本面预筛形成的 50% Ind_Funda 池（2010–2019.03）年化超额 8.2%、IR 1.87、换手 12.4%，全面优于统一质量打分池 EBQC（6.8%/IR 1.52）。在 2011.01–2019.03 实证中：Alpha3.0（15 因子 Top150 等权）年化超额 14.63%、IR 2.45、相对最大回撤 -10.79%（2017 年超额 -1.72% 远胜 Alpha1.0 的 -11.12%，2018 年 +18.16%）；全 A 50% 池约束下的中证 500 增强年化超额达 20.42%、IR 3.34、相对回撤 -7.61%；沪深 300 增强（11 因子、金融板块按基准配权）年化超额 6.98%、TE 3.98%、IR 1.75、相对回撤 -3.17%。
 ---

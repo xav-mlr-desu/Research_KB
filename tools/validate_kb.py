@@ -144,6 +144,11 @@ def main() -> int:
             continue
         doc_id = str(fm.get("doc_id") or "")
         _validate_report(fm, f"digest:{doc_id}", errors)
+        actual_rel = str(md_path.relative_to(KB_ROOT))
+        if str(fm.get("digest_rel_path") or "") != actual_rel:
+            errors.append(
+                f"digest:{doc_id}: digest_rel_path={fm.get('digest_rel_path')!r} != actual path {actual_rel!r}"
+            )
         if doc_id in digests_by_id:
             errors.append(f"duplicate digest doc_id: {doc_id}")
         digests_by_id[doc_id] = fm
@@ -259,6 +264,31 @@ def main() -> int:
                 errors.append(
                     f"futures_commodity factor_desk_status contaminated by {fut_blocked} A-share blocked_data rows"
                 )
+            bogus_rpt_aliases = conn.execute(
+                """
+                SELECT COUNT(*) FROM doc_aliases
+                WHERE alias_kind = 'legacy_rpt_prefix_overlap'
+                  AND (alias_id NOT GLOB 'rpt_[0-9]*' OR substr(alias_id, 5) GLOB '*[^0-9]*')
+                """
+            ).fetchone()[0]
+            if bogus_rpt_aliases != 0:
+                errors.append(
+                    f"doc_aliases contains {bogus_rpt_aliases} bogus non-numeric legacy_rpt_prefix_overlap rows"
+                )
+            false_ashare_src = conn.execute(
+                """
+                SELECT COUNT(*) FROM factor_desk_status ds
+                JOIN factors f ON f.factor_id = ds.factor_id
+                WHERE f.source_collection = 'curated_digest'
+                  AND ds.desk = 'cn_equity'
+                  AND ds.source_project = 'ashare_lft'
+                  AND (ds.metrics_json = '{}' OR ds.metrics_json = '')
+                """
+            ).fetchone()[0]
+            if false_ashare_src != 0:
+                errors.append(
+                    f"factor_desk_status falsely attributes {false_ashare_src} curated_digest cards to source_project='ashare_lft' without Ashare_LFT metrics"
+                )
         finally:
             conn.close()
 
@@ -267,10 +297,13 @@ def main() -> int:
                 hits = kb.search_reports(q=kw, include_periodic=True, limit=3)
                 if not hits:
                     errors.append(f"FTS5 smoke query returned 0 results for {kw!r}")
-            # Verify overlap alias resolution
+            # Verify overlap alias resolution & academic external identifier resolution
             resolved = kb.resolve_doc_id("8370385")
             if resolved != "wx_3255612153_2247604325_1":
                 errors.append(f"alias 8370385 resolved to {resolved!r}, expected wx_3255612153_2247604325_1")
+            resolved_ext = kb.resolve_doc_id("arXiv:1808.03668v6")
+            if resolved_ext != "arxiv_1808_03668":
+                errors.append(f"external alias arXiv:1808.03668v6 resolved to {resolved_ext!r}, expected arxiv_1808_03668")
             # Adaptive v2.1 contract smoke checks
             ver = kb.version_info()
             if not ver.get("catalog_revision"):

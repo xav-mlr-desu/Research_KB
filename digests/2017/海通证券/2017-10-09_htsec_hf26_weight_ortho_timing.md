@@ -53,7 +53,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2017/海通证券/2017-10-09_htsec_hf26_weight_ortho_timing.md
 abstract: 海通证券选股因子系列第 26 篇以简洁严格的矩阵线性代数推导，证明多因子模型中因子加权、因子正交化与因子择时三大核心环节的 4 条等价定理，将看似分裂的 IC 范式与回归范式统一至 Fama-MacBeth 最小二乘框架。(1) 当收益与因子均作横截面 z-score 标准化时，Qian (2007) 最大化复合因子 IC 加权严格等价于 Fama-MacBeth OLS 回归；(2) 向原回归模型加入对原因子正交的新因子，不改变所有原因子的溢价估计；(3) 由 Frisch-Waugh-Lovell 分块矩阵求逆，新因子无论正交与否，其在多因子回归中的边际因子溢价估计完全不变，从而在消除多重共线性的同时零信息损失；(4) Qian, Hua & Kantsyrev (2012) 条件正态因子择时模型严格等价于因子溢价对条件变量的 OLS 线性回归预测，并揭示原论文未强调的满秩约束 m < T（防高维条件变量奇异与过拟合）。
 ---
@@ -65,7 +65,7 @@ abstract: 海通证券选股因子系列第 26 篇以简洁严格的矩阵线性
 - **报告标题**：选股因子系列研究（二十六）——因子加权、正交和择时的若干性质
 - **作者与机构**：冯佳睿（S0850512080006），海通证券研究所
 - **发布日期**：`2017-10-09`
-- **本地路径**：`raw_sources/github/track_b/Quant-Report/选股因子系列研究(二十六)——因子加权、正交和择时的若干性质.pdf`（11 页，纯理论方法论报告，无实证回测表）
+- **本地路径**：`raw_sources/github/track_b/Quant-Report/选股因子系列研究（二十六）——因子加权、正交和择时的若干性质.pdf`（11 页，纯理论方法论报告，无实证回测表）
 - **核验口径**：完整审读全部 4 条命题证明逻辑（注：原始 PDF 公式为矢量/位图嵌入，`pdftotext` 缺失符号，已依据正文定义与标准矩阵代数严格复原校验）。
 
 ---

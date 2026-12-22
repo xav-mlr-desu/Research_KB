@@ -56,7 +56,7 @@ methodology:
 - event_study
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2022/招商证券/2022-09-16_cms_news_sentiment_mlf.md
 abstract: 招商证券“蓝海启航”系列之二基于数库（ChinaScope）373 万条新闻情绪数据（全 A 覆盖 97.92%、300 覆盖 99.67%、500 覆盖 100%；测试区间 2016.11–2020.09 共 46 期）系统评估 8 种新闻情绪构造、行业市值中性化、调仓频率、回溯窗长与机器学习融合效果。核心发现：（1）新闻数量与 ln(MV) 极度正相关（t=15–45），中性化后多空夏普反而全面跃升：月调 20D 回溯下 Avg_Score_T 全 A 多空 15.30%/夏普 2.22/回撤 9.56%（显著空头排雷驱动：Top +3.31%/IR 0.85 vs Bottom -10.63%/IR -2.35），沪深 300 多空 13.80%/夏普 1.46，而中证 500 仅净占比 Avg_Score_Num 有效（8.95%/夏普 1.04）；（2）提频至半月/周频显著放大相关性过滤因子威力：周频全 A Avg_Score_REL_Ex 多空达 21.96%/夏普 3.15，半月频沪深 300 Avg_Score_T 达 18.40%/夏普 1.89；（3）与全部 Barra 风格相关 |rho| <= 0.20，融入 Adaboost 选股模型后将沪深 300 多空年化由 8.02%（夏普 0.67/回撤 20.76%）惊人跃升至 23.62%（夏普 2.68/回撤 5.74%），并可对动量因子实现强过滤增强（全 A 动量前 30% 叠加正面情绪由 1.84% 升至 15.22%，沪深 300 由 7.78% 升至 19.35%）。审计同步指出封面日期 2022-09 与数据截止 2020-09 错位、换手率口径异常及未披露交易费率与 NLP 训练窗等风险。
 ---

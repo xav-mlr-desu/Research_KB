@@ -55,7 +55,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3647559'
-source_url: https://github.com/industry-report/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/海通证券/2019-02-01_htsec_hf44_factor_crowding_extend.md
 abstract: 在系列（四十二）、（四十三）基础上，海通量化团队基于2008年1月至2018年12月A股数据，进一步引入基于PCA吸收比率的资产集中度（Asset Centrality，n=1，窗口3个月）以及基于公募基金季报前十大重仓股的机构持仓金额比与机构持仓市值比，并检验6类拥挤度指标间的相关性及选股空间（全市场 vs 中证800）敏感性。实证表明：资产集中度对市值（6M -0.52、12M -0.58）和换手（12M -0.50）未来收益具显著负预测力，但在盈利增长上呈正相关（18M +0.57），正交化后收益预测力犹存但波动预测力大幅减弱；机构持仓类指标受季报滞后影响在原始集合上整体偏弱，但在正交集合上持仓市值比对波动、估值、盈利与盈利增长未来收益呈负相关；指标间相关性显示估值价差与收益反转正相关（0.50）、因子波动率与资产集中度高度正相关（0.90）；除配对相关性对选股空间极度敏感（中证800内明显失效）外，其余大部分指标跨空间表现稳健。
 ---

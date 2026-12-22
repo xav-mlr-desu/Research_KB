@@ -69,7 +69,7 @@ abstract: 东吴证券“技术分析拥抱选股因子”系列第二篇，将�
 - **发布日期**：`2020-06-19`
 - **来源仓库**：`hugo2046/QuantsPlaybook`
 - **本地路径**：
-  - PDF：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/上下影线因子/参考/20200619-东吴证券-“技术分析拥抱选股因子”系列研究（二）：上下影线，蜡烛好还是威廉好？.pdf`（16 页）
+  - PDF：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/上下影线因子/20200619-东吴证券-“技术分析拥抱选股因子”系列研究（二）：上下影线，蜡烛好还是威廉好？.pdf`（16 页）
   - 代码：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/上下影线因子/py/上下引线因子.ipynb`（53 cells）
 - **核验口径**：通读全部 16 页 PDF，并逐行审计 53 个 Notebook Cells 与全部 HTML 实跑表格输出。
 

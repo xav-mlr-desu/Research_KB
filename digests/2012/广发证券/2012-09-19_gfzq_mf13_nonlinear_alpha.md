@@ -51,7 +51,7 @@ methodology:
 - cross_sectional_sorting
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2012/广发证券/2012-09-19_gfzq_mf13_nonlinear_alpha.md
 abstract: 广发证券多因子 Alpha 系列之十三（中证 800，2007.03–2012.08，样本外 2012.01–2012.08）系统归纳因子与收益的三类典型非线性形态（倒 U 型中间好两端差、极好端掉头、极差端掉头），并提出两类“非线性转线性”方案：（1）三次多项式映射 r_i = aF^3 + bF^2 + cF + d：显著提升资产负债率（-0.5% -> 3.0%）、换手率（21.7% -> 28.4%）、EP（11% -> 13.5%）、固定比（2.75% -> 6.57%）等 6 个非线性因子，使 6 因子组合样本内/外 IR 由 0.86/1.60 提至 1.48/2.14，12 因子混合组合 IR 由 1.49/1.61 提至 1.75/2.09；（2）引入具经济逻辑的条件附加交互虚拟变量 r_i = v0 + v1*F + v2*d_aux*F（如流通市值调制换手率与 EP、1M 反转调制成交额）：单因子换手率年化由 22% 跃升至 36%、EP 由 11% 升至 16%，10 因子组合样本内 IR 由 1.65 提至 2.00（回撤 9.66% -> 8.23%），样本外 IR 由 1.24 提至 1.56（年化超额 12.91% -> 17.20%、月改善胜率 87.50%）。
 ---

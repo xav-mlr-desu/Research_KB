@@ -53,7 +53,7 @@ methodology:
 - time_series_signal
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/中银证券/2020-11-10_boci_barra_cne5_critique_part2.md
 abstract: 中银证券在自研复现 Barra CNE5（2005–2020）的基础上，深刻剖析原版 CNE5 在 A 股的两大本土化局限与 2013 年后解释力系统性下滑的根源：(1) 行业分类应以历史连续性更稳健的中信一级（30 行业）替代 GICS——实证 30 个中信行业月度 |t| 均值达 3.8、|t|>2 占比达 63%（大幅超越 MSCI 官方 GICS 披露的 1.64 与 29.3%）；(2) 因子收益估计股票池须按机构可投域（公募/私募/养老金）定制，避免全市场混估导致归因偏误；(3) 定义全市场个股联动/离散度指标 Rho = 市值加权指数 1 年滚动波动率 / 个股 1 年滚动波动率市值加权均值，发现 Rho 与 CNE5 滚动 12 月非中心化调整 R² 相关高达 75%（R²=53%），揭晓 CNE5 自 2013 年起解释力中枢下移系 A 股个股分化加剧所致，且“熊市齐跌推高 Rho → 风险模型解释力强、牛市分化压低 Rho → 解释力弱”。
 ---

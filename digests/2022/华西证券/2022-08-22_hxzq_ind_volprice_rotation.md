@@ -75,7 +75,7 @@ abstract: 华西证券针对 28 个中信一级行业（剔除综合与综合金
 - **发布日期**：`2022-08-22`
 - **来源仓库**：`hugo2046/QuantsPlaybook`
 - **本地路径**：
-  - PDF：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/行业有效量价因子与行业轮动策略/参考/20220822-华西证券-行业有效量价因子与行业轮动策略.pdf`（22 页）
+  - PDF：`raw_sources/github/track_b/QuantsPlaybook/B-因子构建类/行业有效量价因子与行业轮动策略/【华西证券】金融工程研究报告：行业有效量价因子与行业轮动策略【洞见研报DJyanbao.com】.pdf`（22 页）
   - 代码：`行业有效量价因子与行业轮动策略ETF.ipynb`（69 cells）及 `scr/{core,factor_expr,opt_func,data_service,plotting}.py`
 - **核验口径**：通读全部 22 页 PDF，逐行审计 5 个 Python 模块与 69 个 Notebook Cells 及 Qlib/Backtrader 实跑输出。
 

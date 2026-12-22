@@ -60,7 +60,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3710078'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/光大证券/2019-04-17_ebscn_mf20_div_dollarbar_vol.md
 abstract: 光大证券多因子系列之二十对两大经典防御因子进行高质量重构：（1）预测股息率（预测 DP）：结合分析师一致预期净利润、过去 3 年平均分红率与分红公告日历构造分段切换机制（年初至预案前用上年预期、预案日至除息日用公告预案、除息后切当年预期；预案为 0 则维持 0 至 8 月底再切），在 2006–2019.03 将传统 DP_TTM 的 IC 由 3.00% 提至 3.29%、ICIR 由 0.49 提至 0.56（逼近全知未来分红上限 3.69%/0.61）；（2）等成交额 K 线（Dollar-Bar）波动率 Value_D_STD_60：按固定成交额阈值重采样（使总 bar 数约等于日频）计算 60 bar 收益标准差，大幅压低收益分布偏度/峰度与异方差（平安银行偏度 0.159/峰度 2.142 vs 时间线 1.640/16.367），在 2010–2019.03 将全 A 低波因子 ICIR 由 -0.52 暴增至 -0.74、多空年化由 12.3% 翻倍以上至 28.23%（中证 500 ICIR -0.66 vs -0.43，沪深 300 -0.43 vs -0.27），同时换手略降（30% vs 32%）。
 ---

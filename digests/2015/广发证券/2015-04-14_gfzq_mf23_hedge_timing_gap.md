@@ -52,7 +52,7 @@ methodology:
 - event_study
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2015/广发证券/2015-04-14_gfzq_mf23_hedge_timing_gap.md
 abstract: 广发证券多因子 Alpha 系列之二十三（2010.04.16–2015，1 亿元总资金、4 倍期货杠杆、现货费 0.15% / 期货费 0.01%）定量刻画机构 Alpha 对冲建仓期“现货端与股指期货端交易不同步”引发的日内敞口风险与冲击成本权衡。在 10 种现货建仓模式（S1 开盘瞬时吃卖五档至 S9 全天 TWAP、S10 收盘瞬时吃档）× 3 种 IF 主力期货模式（F1 开盘每 5 秒吃买一、F2 收盘、F3 全天均价）共 30 种组合下实测：（1）1 亿元一次性吃档现货冲击成本达 6–14bp（中证 800 6bp / 沪深 300 8bp / 中证 500 14bp）；（2）最大期现异步（如 S1-F2 或 S10-F1）导致当日浮盈标准差超 1%、95% VaR 达 -1.96%（300）至 -2.45%（500，ES -3.14%）；（3）同步拆单全天执行（S9-F3）将日内标准差压至 0.22%（300）/ 0.39%（500）、95% VaR 压至 -0.50% / -0.81% 且平均损益显著优于收盘瞬时同步（S10-F2，虽 VaR 仅 -0.46% 但额外承受现货冲击）；（4）给定 95% 当日浮亏容忍度 -1% 且期货开盘建仓（F1），沪深 300 现货须在 2.5 小时内建完（S6），中证 800 须在 2 小时内（S5），而跨品种用 IF 对冲中证 500 因相关性不足无任何 TWAP 窗口能守住 -1% VaR。
 ---

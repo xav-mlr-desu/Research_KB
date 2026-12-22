@@ -55,7 +55,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4230727'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-04-29_ebscn_mf33_tech_link_patent.md
 abstract: 光大证券多因子系列之三十三将 Lee et al. (2019, JFE) 与 Nguyen et al. (2020) 科技关联度框架落地 A 股 16 个制造/TMT 行业（2011–2020.03），基于 145 个 IPC 二级专利分类与 5 年期发明公布（fmgb_5Y）构建公司间技术向量余弦相似度。为突破原始 IPC 类目正交假设，引入 145×145 专利跨类共现矩阵 Pat_t 构造广义余弦相似度 Tech_Pat_ij = T_i Pat T_j' / (||T_i|| ||T_j||)，将原始科技动量（IC 1.84%/IR 0.18、多空 4.80%/夏普 1.02）升级为 V2 改进科技均值回复因子 Improved_Tech_Mean_Rev_fmgb_5Y：IC 跃升至 2.55%（IR 0.23）、多空年化 7.50%（夏普 1.67）、多头超额 10.61%（IR 2.11）；经 ROE/OP_Q_YOY/Mom1M/STD1M/Turn1M/BP 六因子中性化后仍进一步升至 IC 2.62%/IR 0.24、多空 7.10%（夏普 1.62）、多头超额 9.86%（IR 1.92）。【重大数学审计发现】报告 V2 分子公式漏乘了 Ret_i 的权重 Tech_ij，代数上并不等于加权价差（否则将与 V1 恒等！），而是意外引入了节点度倒数加权的反转修正项，复现时须严格分辨其真实数学来源。
 ---

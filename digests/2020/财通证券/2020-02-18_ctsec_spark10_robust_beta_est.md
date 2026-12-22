@@ -53,7 +53,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/财通证券/2020-02-18_ctsec_spark10_robust_beta_est.md
 abstract: 财通证券“星火”系列第 10 篇从回望周期（21/63/126/252 日）、时间加权方式（等权 OLS vs 半衰指数加权 EWMA）与贝叶斯压缩先验（Vasicek 1973：市场均值/行业均值/市值分组均值）三维度，系统实证检验 A 股个股 Beta 因子的稳健估计方法（Wind 全 A，2009-12-31 至 2020-01-23，月频预测下月真实 Beta，[-3,3] 截断），并引入 RMSE、MAE 与 Menchero(2016) 特质方差相对误差评估体系。核心实证结论：(1) 6–12 个月回望显著优于 1–3 个月（252d RMSE 0.497 vs 21d 0.622）；(2) EWMA 指数加权一致降低预测误差并提升排序预测力（252d 半衰期 6m RMSE 降至 0.485、RankIC 升至 0.365）；(3) 叠加 Vasicek 贝叶斯压缩后误差进一步骤降，其中“过去 1 年日收益 + EWMA 加权 + 所属行业均值先验压缩”表现最优（RMSE 0.477、MAE 0.362、RankIC 0.371）。审计指出表 3 中 EWMA126 行 RankIC 存在复制错贴笔误。
 ---

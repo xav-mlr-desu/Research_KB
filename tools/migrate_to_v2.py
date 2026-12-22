@@ -1216,7 +1216,8 @@ def _build_factor_desk_rows(
         data_tiers = set(f.get("data_tiers") or [])
 
         # 1) cn_equity preserves existing Ashare_LFT / Factor Calendar verdicts verbatim
-        cn_src = "ashare_lft" if emp != "broker_reported" else sc
+        has_ashare_oos = bool((f.get("empirical_metrics") or {}).get("ashare_lft_oos_20261220"))
+        cn_src = "ashare_lft" if (has_ashare_oos or (sc == "factor_calendar" and emp != "broker_reported")) else sc
         cn_metrics = json.dumps(
             (f.get("empirical_metrics") or {}).get("ashare_lft_oos_20261220") or {},
             ensure_ascii=False,
@@ -1742,11 +1743,15 @@ def run_migration() -> None:
     all_hist_rids = sorted(set(cat_rows.keys()) | set(mined_rows.keys()))
     historical_reports: list[dict[str, Any]] = []
     aliases: list[tuple[str, str, str]] = []
-    # Register curated self & overlap aliases
+    # Register curated self, overlap, and external academic/paper aliases
     for rid, wx_id in effective_overlaps.items():
         aliases.append((rid, wx_id, "legacy_report_id_overlap"))
         aliases.append((f"rpt_{rid}", wx_id, "legacy_rpt_prefix_overlap"))
     for cr in curated_reports:
+        for ext_rid in (cr.get("external_report_ids") or []):
+            erid = str(ext_rid).strip()
+            if erid and erid not in effective_overlaps:
+                aliases.append((erid, cr["doc_id"], "external_identifier"))
         if cr.get("canonical_key"):
             aliases.append((cr["canonical_key"], cr["doc_id"], "canonical_key"))
 
@@ -2137,9 +2142,11 @@ def rebuild_sqlite_from_catalog() -> None:
                 aliases.append((eid, did, "legacy_compendium_id"))
             elif did == f"rpt_{eid}":
                 aliases.append((eid, did, "legacy_report_id"))
-            else:
+            elif eid.isdigit():
                 aliases.append((eid, did, "legacy_report_id_overlap"))
                 aliases.append((f"rpt_{eid}", did, "legacy_rpt_prefix_overlap"))
+            else:
+                aliases.append((eid, did, "external_identifier"))
         ck = str(r.get("canonical_key") or "").strip()
         if ck and r.get("curation_tier") == "tier1_chart_verified":
             aliases.append((ck, did, "canonical_key"))

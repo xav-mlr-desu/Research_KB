@@ -53,7 +53,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-08-07_ebscn_mf36_tax_alpha.md
 abstract: 光大证券多因子系列之三十六（2010–2020.06）深度解构三大财报中的五大税收科目（递延所得税净资产 DT、应交税费 PT、营业税金及附加 OT、所得税费用 IT、支付各项税费现金流 PTCF，后者占经营现金流 OCF 约 50%），揭示税法口径与会计口径差异蕴含的盈利真实性与经营活跃度 Alpha。研究发现直接用 IT_qoq_Z（IC 2.61%/IR 0.687）与净利增速高度共线（IC 相关 0.85），而三项非共线税收因子与主流成长截面 Spearman 相关均 <= 0.20，具纯粹增量信息：（1）OT_qoq_Z（营业税金及附加环比标准分）：全 A 行业市值中性 IC 1.29%/IR 0.48，与全部主流因子 |IC 相关| < 0.3；（2）PT2NA_Z（应交税费/净资产标准分）：全 A 中性 IC 1.46%/IR 0.48，沪深 300 达 3.15%/IR 0.37；（3）PTCF_qoq_Z（付税现金流环比标准分）：全 A 中性 IC 1.26%/IR 0.46（完胜 OCF_qoq 的 0.317），沪深 300 达 2.66%/IR 0.32。并构建“高成长+健康现金流”主动选股组合（4/8/10 月调仓，单边 3‰，2009–2020.07），筛选净利环比前 10% + 偿债排雷 + DT/NA > 0.1% + DT 增速前 30 股，年化收益达 35.0%（2020 YTD 93.2%）。
 ---

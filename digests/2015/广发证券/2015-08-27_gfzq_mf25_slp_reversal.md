@@ -54,7 +54,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '1347695'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2015/广发证券/2015-08-27_gfzq_mf25_slp_reversal.md
 abstract: 广发证券多因子 Alpha 系列之二十五（严佳炜，2007.07–2015.07 全 A 20 档周调、剔一字板/涨超 9.5%/停牌、次日开盘买 5 日收盘卖、费用 0.3%）直击固定窗口反转无法区分“横盘震荡 vs 尾部急跌”的路径盲区，提出动态价格分段斜率反转因子 SLP（Segmented Linear Price）：以递推回撤比例 |R_BC| > |R_AB| * delta_P 实时无前视确认最近价格拐点 A，计算当前价相对最近已确认拐点的日均涨跌幅斜率 (P_T - P_A)/(P_A * dT)（做多斜率最负的超跌急杀组、做空斜率最正的超涨急拉组）。全 A 回测（未中性化）：SLP 的 20 档 RankIC -6.42%（胜率 71.25%），沪深 300 对冲年化 35.79%（回撤 29.39%/IR 1.31），中证 500 对冲年化 23.32%（回撤 11.48%/IR 1.54），多空年化高达 67.24%（回撤 11.93%/IR 3.36），全面碾压同期 5 日传统反转（300 对冲 23.21%、多空 37.41%）。【重大审计警示】第 21 页公式误加绝对值符号 |P2-P1|（丢失正负方向）、全文未披露核心分段参数 delta_P 具体取值，且回测完全未做行业市值中性化（含显著小盘暴露）并对费率高度敏感。
 ---

@@ -54,7 +54,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '1096079'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2012/广发证券/2012-06-29_gfzq_mf11_turnover_halflife.md
 abstract: 广发证券多因子 Alpha 系列之十一（中证 800，2000.01–2012.04 共 148 月；样本外 2009.01–2012.04）将信息时效性量化为“因子半衰期 T”（滞后至 IC_IR 衰减为初始值一半的期数），并提出在半衰期内对滞后因子暴露进行最优移动平均平滑 F_{t,ma} = sum_{i=0}^{T-1} w_i F_{t-i}，以最大化综合因子 IC_IR 为目标、在给定目标换手率（等价于提高因子一期自相关系数 rho）约束下求解最优衰减权重。10 大经典因子半衰期实测：量价/反转/换手均为 2 个月，估值 EP/SP/BP 与市值均为 3 个月，股息率长达 9 个月。样本外五因子组合（换手、1M 反转、市值、EP、BP）经半衰期优化平滑后，换手率最多骤降至原来的 68%（47% -> 32%），而组合 IC_IR 仅缓降至原来的 85%（2.6 -> 2.2），验证了换手率下降速度显著快于 Alpha 衰减速度的凸性红利。
 ---

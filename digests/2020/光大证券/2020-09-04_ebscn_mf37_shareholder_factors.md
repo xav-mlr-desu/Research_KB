@@ -52,7 +52,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4331044'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-09-04_ebscn_mf37_shareholder_factors.md
 abstract: 光大证券多因子系列之三十七（2010.04–2020.06）系统拆解股东户数、前十大股东与机构股东三类季频筹码数据，提炼出 4 项彼此低相关且独立于主流风格的细分因子：（1）-HN_z（股东户数 8 季时序标准分取负：IC 3.57%/IR 0.54，四因子中性化后仍存 2.40%/0.42，多空 10.5%/夏普 1.82）；（2）LHRD（前十大股东持股比例离散度/标准差：IC 1.50%/IR 0.36，多空 7.8%/夏普 1.78，月双边换手仅 23.5%）；（3）IHN（持仓机构个数：原始 IC 4.04%/IR 0.74，显著区别于经估值换手中性化后翻负至 -0.69% 的机构持股比例 IHR！取对数 log(IHN) 后 IC 3.57%/IR 0.66 且单调性大幅改善）；（4）-IHN_diff（持仓机构个数变化取负：IC 2.56%/IR 0.45，对数符号变换 -sign(d)*log(|d|) 后 IC 2.20%/IR 0.40 且与 -HN_z 正交）。四因子变换后等权合成的“股东大类因子”表现强劲：全 A 月均 IC 5.03%、ICIR 0.84（IC>0 胜率 79.5%）、多空年化 19.0%（夏普 2.93/最大回撤 8.7%）、多头超额 7.4%（IR 2.17/最大回撤 5.0%、2010–2020 年度胜率 100%）；中证 500 IC 4.72%/IR 0.66、多头超额 7.8%（IR 1.49）；沪深 300 IC 3.26%/IR 0.51、多头超额 4.3%（IR 1.13）。
 ---

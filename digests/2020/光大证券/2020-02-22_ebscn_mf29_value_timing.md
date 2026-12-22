@@ -58,7 +58,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4169683'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-02-22_ebscn_mf29_value_timing.md
 abstract: 光大证券多因子系列之二十九（2005–2020.01）直面 2018–2019 年估值因子大幅回撤困境，对比“因子重构”与“因子择时”两条路径：（1）重构检验显示，将 BP 改为过去 120 日时序标准化 BP_Z_120 虽将账面 IC 由 4.62% 升至 6.21%、ICIR 由 0.47 升至 0.63（多空 9.90%/夏普 0.86/回撤 -23% vs 8.80%/0.72/-29%），但报告诚实证伪其本质：因净资产 B 变动极慢，BP_Z_120 实为 1 月价格反转的换壳且在银行（IC -0.02）与非银（0.03）彻底失效；（2）同时指出用“估值价差（Value Spread）”给价值因子择时在估值本身长期失效期间陷入逻辑循环；（3）最终构建 5 项透明 240 日 Z-score 宏观/市场打分卡预测未来 6 个月价值因子收益（ERP、北向资金流入增速、1 年期国债收益率、M2-M1 剪刀差、中证 1000 波动率），2009–2019.08 预测胜率 62.05%，并于 2018.10–2019.12 持续发出负向看空预警（审计特别标出表 9 与表 12 对 STD_1000 符号存在明显矛盾）。
 ---

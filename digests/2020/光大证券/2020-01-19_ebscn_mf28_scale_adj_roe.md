@@ -54,7 +54,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4145006'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-01-19_ebscn_mf28_scale_adj_roe.md
 abstract: 光大证券多因子系列之二十八深度揭秘第 26 篇全扫描中“ROE ~ 盈余公积”高 ICIR 之谜：超 60% A 股按公司法仅在年报计提 10% 法定盈余公积（达注册资本 50% 封顶），使其兼具（1）企业规模代理（超 70% A 股 ROE 与净资产存在强时序相关 |rho|>0.4，成长小盘多正相关 42%、成熟大盘多负相关 29%）与（2）低频年度阶梯平滑效应（与约 70% 公司 Q1–Q3 ROE 波动小于年报跃升的特征契合）。由此构建两项逻辑清晰、全覆盖的规模调整盈利因子：（a）ROE_equity_qoq（ROE 环比减去净资产同比）在 2010–2019.12 全 A IC 3.1%/ICIR 0.664（优于原始 ROE_qoq 的 0.531）、多空年化 11.1%（夏普 2.05/回撤 -9.0%）、多头超额 4.9%（IR 0.91/换手 22%），与成长/盈利相关性均 <0.3，在中证 500 增强中替换 ROED 将年化超额由 17.4% 升至 18.5%、IR 由 3.02 提至 3.24；（b）ROE_TA(adj)_reg（ROE 对仅年报更新总资产的 8 季回归残差）在沪深 300 达 IC 4.6%/ICIR 0.441、多空 11.5%（夏普 1.18）、多头超额 6.8%（IR 1.15）。
 ---

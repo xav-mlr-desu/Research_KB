@@ -55,7 +55,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4210114'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/光大证券/2020-04-10_ebscn_mf31_patent_alpha.md
 abstract: 光大证券多因子系列之三十一基于通联数据（DataYes）专利库，在专利覆盖率 >40% 的 16 个制造/TMT 一级行业（2011–2020.03，行业+市值中性）系统测试 5 类专利 × 3 个窗口 × 6 项衍生指标共 90 个专利因子。核心发现：（1）含金量最高的“发明授权（fmsq）”过去 1 年窗口显著碾压发明公布/实用新型/外观设计：Factor_fmsq_1Y_num（1 年发明授权数）取得 IC 3.39%、IR 0.29、多头年化超额 9.84%（IR 1.13）且月单边换手极低仅 6.87%（化工 IR 0.39、机械 0.35、电子 0.32、汽车 0.31 最优）；合作研发指标 Factor_fmsq_1Y_relatedCompanies（1 年发明授权合作机构数）表现更优，IC 3.50%、IR 0.29、多头超额 12.7%（IR 1.08）、月换手仅 6.74%；（2）研发投入产出比 RD_1Y / fmsq_1Y_num 整体偏弱（IC -1.23%/IR -0.20）且 2017 年后衰减，仅在医药（-0.50）与机械（-0.46）有效；（3）仅靠单一专利因子在 62% 覆盖度下构建的中证 500 增强（2011–2019.12，双边 3‰）即可获年化超额 4.20%、TE 5.08%、IR 0.83。
 ---

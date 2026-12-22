@@ -56,7 +56,7 @@ methodology:
 - closed_form_formula
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/CTA-Quant-Papers
+source_url: https://github.com/jackywong1228/CTA-Quant-Papers
 digest_rel_path: digests/2019/Independent_Quant_Sato/2019-05-03_sato_modelfree_rl_portfolios_survey.md
 abstract: 论文系统梳理组合优化三大经典范式（均值方差 Markowitz、凯利准则 Kelly、风险平价 Risk Parity）的数学统一性，给出 Markowitz-Kelly 等价性（弱风险厌恶 λ=0.5 下的二阶泰勒展开）与 Markowitz-RP 等价性（CRRA 效用、同夏普且等相关假设）的显式推导；随后全面综述无模型强化学习（Value-Based：Q-Learning/DQN/DSR/Reward Clipping；Policy-Based：DPG/DDPG/EIIE/RLOSRL/TRPO/PPO）在组合权重动态控制中的应用，并深度剖析其五大实盘硬伤：样本极度低效（历史仅一条实现路径）、超参数与奖励函数高度敏感导致极端 0/1 跳变（甚至 DDPG/PPO 在训练集即收敛失败）、纯价格状态表征不足、黑箱可解释性缺失，以及金融市场非遍历性（non-ergodicity）引发的信用分配漂移。
 ---

@@ -56,7 +56,7 @@ methodology:
 - time_series_signal
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/industry-report/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2022/中信建投/2022-02-22_csc_cne7_multifactor_crowding_model.md
 abstract: 借鉴 MSCI 综合因子拥挤度框架，中信建投基于 CNE7 经典版（1 个市场因子、37 个行业因子、10 个风格因子，共 48 个因子）与 2007-01-01 至 2022-01-14 数据，构建 6 维拥挤度模型（估值 B/P 比率与 E/P 差值、分析师预测成长率、累计收益率、换手率、截面波动率、63 日特定收益率两两相关性），采用递增全历史（expanding rolling）标准化后加权合成综合拥挤得分（阈值 >3σ 提示极端拥挤）。按 0~6/7~12/13~18/19~24 个月进行 Spearman 相关性检验显示：市场因子上综合得分短期（0~6M）与未来收益负相关（约 -0.13）、与波动正相关（约 +0.12），估值与成长指标前瞻性最优；行业因子上综合得分整体不显著，但估值指标在 19~24M 与 37 行业中 27 个（73%）呈负相关，2021 年电力设备（近 +2σ）和汽车进入高拥挤区而计算机处于安全区；风格因子上拥挤指标表现分化，估值（短期）和成长指标相对稳健。
 ---

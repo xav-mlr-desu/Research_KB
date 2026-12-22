@@ -57,7 +57,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4685189'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2021/国联证券/2021-11-27_glsc_barra_cne6_financial_cycle.md
 abstract: 国联证券从随机折现因子（SDF）定价核出发，将 2008 年后主导 A 股牛熊的“金融周期”（私人部门信贷/GDP 经 HP 滤波提取周期项，辅以 M2−GDP 同比增速差）划分为高涨期(+1)/正常期(0)/衰退期(-1)三态，系统检验 Barra-CNE6 八大类 16 个二级风格因子（2010-01 至 2021-10，全 A 股+申万一级行业）。四维递进检验（单因子 WLS / 5 分组 / ICIR+FM / 纯因子组合）揭露重要反差：在纯因子组合下，Earnings Yield（年化 5.18%、t=6.16、SR 1.80）、Growth（4.11%、t=6.32、SR 1.84）、Liquidity（-4.50%、t=-5.64）、Midcap（-5.77%、t=-3.16）、Lncap（-5.38%、t=-2.34）与 Reversal（2.71%、t=4.30）保持显著溢酬，而 Residual Vol（+2.39%, t=1.19）与 BTOP（-0.15%, t=-0.21）不再显著。周期映射证实：规模因子强受金融周期支配（2012–2016 金融高涨纯因子飙至 2.14 倍，2017–2018 衰退骤跌至 1.81 倍），而纯成长因子跨越 2018 金融衰退最大回撤仅 3%（原始多空达 28%）。审计提示双边 HP 滤波存在实盘前视风险及多处正文笔误。
 ---

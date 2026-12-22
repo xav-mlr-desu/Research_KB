@@ -54,7 +54,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '4183996'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2020/财通证券/2020-03-10_ctsec_spark12_quality_growth.md
 abstract: 财通证券“星火”系列第 12 篇基于 Asness (2019) QMJ 框架，在 Wind 全 A（2005–2020.02，行业市值正交、月度调仓）逐项检验单季度盈利、单季度增量成长、安全性与分红偿付因子，进而借鉴 Yin & Liao (2019) 提出“质量增长（Quality Increase）”边际改善因子及其与综合质量因子的 RankICIR 复合模型（2009.12–2020.02）。核心发现：(1) 市场杠杆 MLEV RankIC=+1.45% 违背安全性直觉，应剔除安全性维度；(2) 单季度增量成长族（dGPOAQ RankIC 4.65%/L-S IR 1.94）全面优于盈利水平族（ROEQ RankIC 3.63%/IR 1.29）；(3) 9 因子综合质量 RankIC 5.5%/L-S IR 1.88，但 2014 年多头大回撤 -10.67%；(4) 质量增长因子（同比差值）收益略低但稳定性极强（RankICIR 2.95、L-S IR 2.54、最大回撤仅 4.07%、2010–2020 每年多头均为正）；(5) 两者复合达 RankIC 4.8%、RankICIR 2.61、L-S 年化 17.07%（IR 2.36，回撤 6.67%），多头年化超额 8.73% 且中证 500 优于沪深 300。审计指出公式下标 t-1 同比笔误、手续费 3% 笔误等 4 处细节瑕疵。
 ---
@@ -67,7 +67,7 @@ abstract: 财通证券“星火”系列第 12 篇基于 Asness (2019) QMJ 框�
 - **作者与机构**：陶勤英（S0160517100002）、张宇（S0160519120001），财通证券研究所
 - **发布日期**：`2020-03-10`
 - **关联索引**：升级覆盖既有 `rpt_4183996`
-- **本地路径**：`raw_sources/github/track_b/Quant-Report/12-从质量到质量增长：挖掘公司基本面改善带来的Alpha.pdf`（22 页）
+- **本地路径**：`raw_sources/github/track_b/Quant-Report/12-从质量到质量增长，挖掘公司基本面改善带来的Alpha.pdf`（22 页）
 - **核验口径**：通读全部 22 页公式、北向/公募风格暴露、表 1–表 10 与图 15–图 32。
 
 ---

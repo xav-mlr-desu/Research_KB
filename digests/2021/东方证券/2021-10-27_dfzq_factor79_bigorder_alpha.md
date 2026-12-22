@@ -55,7 +55,7 @@ methodology:
 - cross_sectional_sorting
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2021/东方证券/2021-10-27_dfzq_factor79_bigorder_alpha.md
 abstract: 东方证券因子选股系列第 79 篇（原 GitHub 仓误归类于“海通证券”目录，已审计纠偏）针对上交所逐笔委托仅 2021 年 5 月起推送的痛点，利用 2013 年起沪深两市全覆盖的逐笔成交委托单号回拼还原买/卖单已成交金额，以每日个股前 5% 分位定义大单（均阈 12.3 万元、累计成交额占比 46.3%），构建“大单买入占比 L2F0 / 早盘大单买入占比 L2F1 / 大单涨跌幅 L2F2 / 早盘大单涨跌幅 L2F3”四项动量型微观结构因子（2013-12-31 至 2021-09-30，20 日平滑月调）。核心发现：(1) 上午 10:00 前早盘大单信息含量全面碾压全天；(2) 早盘大单买入占比 L2F1 呈现极强的大市值优势（沪深 300 原始 RankIC 7.33%/多空年化 25.37%，中性化 IR 1.95/夏普 2.11）且与反转高度负相关（RankIC 相关 -0.757），与基本面共振；(3) 逐笔主动大单涨跌幅 L2F3 与分钟线大单反转截然相反，呈全市场稳健动量（中证全指中性 RankIC 6.96%/IR 3.16/t=8.80/多空年化 24.56%/夏普 2.39）；(4) 因子对 1%/5%/10% 阈值不敏感且衰减极慢，12 个月平滑可将多头月换手由 75% 骤降至 20–25% 而仍保持 7.17%–7.18% RankIC。
 ---

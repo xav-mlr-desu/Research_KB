@@ -52,7 +52,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3601155'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2018/光大证券/2018-05-27_ebscn_mf12_growth_stable_acc.md
 abstract: 光大证券多因子系列之十二系统重构传统成长因子（2009.01–2018.05，全 A）：首先对 YoY/QoQ 增速做滞后分母回归去低基数效应（NPG_TTM_Re 使 IC 由 2.60% 升至 2.77%、IR 由 0.41 升至 0.44）；其次基于近 8 季度单季财报提出三类创新时序结构——二次项回归加速度（*_Acc）、均值/标准差稳健成长（*_Stable）以及一阶差分稳健加速度（*_SD）。核心明星因子 OP_SD（营业利润单季同比/环比稳健加速）在全 A 取得 IC 2.46%、IR 0.77（t=7.44、月胜率 77%）、多空年化 8.9%、多空夏普高达 2.85（NP_SD 夏普 2.94），在制造与消费板块最强、金融板块失效；报告并诚实证实按 48 个月滚动夏普动态加权的复合因子 Comp_G_v2（IR 0.62、夏普 2.52）未能跑赢单因子 OP_SD，无需强行复合。
 ---

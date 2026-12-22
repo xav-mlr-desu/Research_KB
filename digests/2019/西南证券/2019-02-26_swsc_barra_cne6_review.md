@@ -56,7 +56,7 @@ methodology:
 kb_status: tier1_verified
 external_report_ids:
 - '3660259'
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2019/西南证券/2019-02-26_swsc_barra_cne6_review.md
 abstract: 西南证券全面解析 MSCI 2018 年 8 月发布的 Barra 中国权益新模型 CNE6（9 个一级因子、20 个二级因子、46 个三级描述子，新增 Quality、Sentiment、Dividend Yield 与 Industry Momentum/Short-Term Reversal/Seasonality），并在全 A 股（2010-01 至 2018-12，行业市值中性、20 日调仓、买入千 1/卖出千 2 费率）完成全体系 46 个描述子单因子与 9 大纯因子收益率实证。核心发现：(1) 单因子中 Industry Momentum（IC +6.09%/多空 14.95%）、STOM（-7.75%/15.82%）、DASTD（-7.28%/10.11%）、Short-Term Reversal（-4.90%/13.42%）与 Mid Cap（-5.66%/19.43%）最强，而 Quality 与 Growth 等权复合选股力极弱；(2) CNE6 全体系仅解释 33.63% 的股票收益变动，且剔除低覆盖度 Sentiment（~50%）后的 8 因子回归残差 20 日均值（IC -7.11%/IR -0.83/多空年化 18.75%/84.11% 负月）与 20 日标准差（IC -8.36%/IR -0.90/多空年化 18.78%/81.31% 负月）仍蕴含极强稳健 Alpha，证明 CNE6 解释度尚不完备（纳入后 R² 升至 34.22%）。
 ---

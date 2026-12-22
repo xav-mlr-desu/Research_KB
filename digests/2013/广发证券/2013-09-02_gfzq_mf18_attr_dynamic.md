@@ -50,7 +50,7 @@ methodology:
 - cross_sectional_sorting
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2013/广发证券/2013-09-02_gfzq_mf18_attr_dynamic.md
 abstract: 广发证券多因子 Alpha 系列之十八直击“多因子合成后个体因子暴露相互抵消、导致部分选入因子在最终持仓中实际失效甚至拖后腿”的隐蔽痛点（区别于 PCA/优化器解决因子共线性，本篇解决因子非相关性造成的暴露稀释）。定义单因子有效分档 F_i = argmax(IR(i)>0.8 且 IR(i)>0.5*IR(1)) 与多因子超配组合在该因子上的实际落点分档 G_i，若实际分档落出有效分档（G_i > F_i）则判定该因子在组合中“失效”，并设计先全剔再逐个回试挽回的逐步动态优化算法。中证 800 实证（2008–2013，双边 3‰，Top20% 超配）表明：简单一刀切剔除平均误删 1 个有效因子（10 -> 7 个），多空 IR 反由 1.59 降至 1.49；逐步优化挽回至平均 8 个因子，将多头相对基准 IR 由 1.47 提至 1.65（胜率 65.6% -> 71.9%），多空 IR 升至 1.63（年化 24%、月胜率由 71.9% 升至 76.6%）。【关键公式勘误】正文第 11 页定义 S_i = G_i / F_i 后误写“当 F_i >= G_i 即 S_i >= 1 有效”（代数不等号写反，应为 S_i <= 1 或定义 F_i / G_i）。
 ---

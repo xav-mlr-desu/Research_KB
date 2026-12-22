@@ -55,7 +55,7 @@ methodology:
 - convex_portfolio_opt
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/SellSide-Multifactor-Replication
+source_url: https://github.com/jianglang740/SellSide-Multifactor-Replication
 digest_rel_path: digests/2026/SellSide_Multifactor_Replication/2026-01-15_ss_fz15_hf_empirical_audit.md
 abstract: 本实证研究在统一样本（2021-01 至 2025-12，全 A 股 5,688 只、60 个月末截面，T+1 收盘建仓/平仓，每日截面 MAD+ZScore 预处理）下，采用“十分组分层 + RankIC + Fama-MacBeth(Newey-West HAC) + GRS 联合检验”四重计量链路，横向实证复核了方正证券（曹春晓）系列除 L2“草木皆兵”外的全部 15 个分钟频量价因子，并严格样本外（扩展窗，2022–2025 共 48 月）对比等权打分、IC 加权与单因子上限 25% 的 SLSQP 最大化 ICIR 约束优化三种合成范式。实证证实：市值行业中性化下 15/15 个因子方向与研报完全一致且 RankIC 在 1% 水平显著（|IC| 3.84%–9.31%），13/15 通过 FM(NW) 与 GRS 市场模型检验（弱链路为协同效应、暗流涌动、激流勇进）；多因子合成中 IC 加权最均衡（OOS IC 11.35%、多空年化 26.69%、夏普 1.57、最大回撤 -16.59%），约束优化夏普最高（1.69）但前五大权重高达 92.8% 且重仓低相关弱因子；2024–2025 存在显著衰减（多空夏普由 2.13–2.46 降至 0.95–1.14）。代码审计揭示合成信号未二次中性化与双边成本低估等 4 项关键工程隐患。
 ---
@@ -122,9 +122,9 @@ abstract: 本实证研究在统一样本（2021-01 至 2025-12，全 A 股 5,688
 ## 4. 代码逐行审计（整体工程质量高，但检出 4 项重要隐患）
 
 `fct_backtest改进版.py` 与 `paper_analysis.py` 的时间轴、每日截面预处理、Newey-West、GRS 矩阵秩检测与 `drop_first=True` 行业哑变量中性化均达到较高工程水准，但审计仍发现 4 项关键口径缺陷：
-1. **合成信号未做市值/行业中性化（`paper_analysis.py` L268 & L294）**：单因子表报告了严格市值+行业中性化结果，但 `build_composite` 拼装的是**原始未中性化标准分** `merged[FACTORS]`，且 `composite_metrics` 传入 `neutralize=None`！因此多因子合成组合的 `11.35%` IC 与 `26.69%` 年化仍携带可观的小市值/行业倾斜（例如重仓的滴水穿石市值相关 `-0.295`）。
-2. **多空交易成本少算一倍腿（`paper_analysis.py` L368）**：`net = ls - cost * 2 * to` 仅按单腿双边换手扣除成本（`2 * cost * to`），但多空组合同时调仓 Q10（多腿）与 Q1（空腿），实际名义双边换手应为 `4 * cost * to`，且未计 A 股高昂融券成本（年化 8%–10%）。
-3. **缺失因子填 0 混入截面（`fct_backtest改进版.py` L91）**：`preprocess_factors` 先对全截面缺失值 `fillna(0)` 再做合成与回归，若某分钟因子在停牌/异常日大面积缺失，填 0 会稀释截面 IC 与权重。
+1. **合成信号未做市值/行业中性化（`paper_analysis.py` L281/L292 & L307/L310）**：单因子表报告了严格市值+行业中性化结果，但 `build_composite` 拼装的是**原始未中性化标准分** `merged[FACTORS]`，且 `composite_metrics` 传入 `neutralize=None`！因此多因子合成组合的 `11.35%` IC 与 `26.69%` 年化仍携带可观的小市值/行业倾斜（例如重仓的滴水穿石市值相关 `-0.295`）。
+2. **多空交易成本少算一倍腿（`paper_analysis.py` L426）**：`net = ls - cost * 2 * to` 仅按单腿双边换手扣除成本（`2 * cost * to`），但多空组合同时调仓 Q10（多腿）与 Q1（空腿），实际名义双边换手应为 `4 * cost * to`，且未计 A 股高昂融券成本（年化 8%–10%）。
+3. **缺失因子填 0 混入截面（`fct_backtest改进版.py` L97）**：`preprocess_factors` 先对全截面缺失值 `fillna(0)` 再做合成与回归，若某分钟因子在停牌/异常日大面积缺失，填 0 会稀释截面 IC 与权重。
 4. **原始口径 `适度冒险` 异常退化 + 文本微差**：`单因子汇总.csv` 中 `fct_sdmx` 原始多空因残差奇异返回 `NaN` / `夏普 0.0`；论文表 5-5 文字将 `21.88%/22.91%/21.89%` 略四舍五入偏写成 `21.95%/22.90%/21.90%`。
 
 ---

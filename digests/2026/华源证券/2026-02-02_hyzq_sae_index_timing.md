@@ -69,7 +69,7 @@ abstract: 华源证券将 92 维宽基指数日频量价特征经 4 级小波变
 - **发布日期**：`2026-02-02`
 - **来源仓库**：`hugo2046/QuantsPlaybook`（`commit: 3906182`）
 - **本地路径**：
-  - 研报全文：`raw_sources/github/track_b/QuantsPlaybook/C-择时类/基于稀疏自编码器的指数择时/docs/20260202-华源证券-...md`（565 行完整 Markdown + 全套图表）
+  - 研报全文：`raw_sources/github/track_b/QuantsPlaybook/C-择时类/基于稀疏自编码器的指数择时/docs/20260202-华源证券-量化择时系列研究之一：基于稀疏自编码器的指数择时/20260202-华源证券-量化择时系列研究之一：基于稀疏自编码器的指数择时.md`（565 行完整 Markdown + 全套图表）
   - 复现代码：`src/{model,factor_algo,splitter,generator,analyze}.py`、`notebook/hy_sae_timing.ipynb` 及 12 份单元测试 `tests/test_*.py`
 - **核验口径**：完整精读研报全文 25 张图表数据，逐行审计 `model.py`、`factor_algo.py`、`splitter.py`、`generator.py` 及 `hy_sae_timing.ipynb` 实跑结果。
 

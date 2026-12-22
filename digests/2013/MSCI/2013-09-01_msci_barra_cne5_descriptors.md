@@ -56,7 +56,7 @@ methodology:
 - statistical_econometric
 kb_status: tier1_verified
 external_report_ids: []
-source_url: https://github.com/hanzixuan/Quant-Report
+source_url: https://github.com/QuantNi/Quant-Report
 digest_rel_path: digests/2013/MSCI/2013-09-01_msci_barra_cne5_descriptors.md
 abstract: MSCI 官方发布的 Barra 中国权益模型 CNE5 描述子规范文档（2013 年 9 月），给出 A 股业界最通用的十大风格因子及其底层 21 个描述子的精确数学公式、半衰期指数加权参数、正交化规则与合成权重：Beta（252 日/半衰期 63 日）、Momentum（RSTR 504 日滞后 21 日/半衰期 126 日）、Size（ln 总市值）、Earnings Yield（0.68 EPIBS + 0.11 ETOP + 0.21 CETOP）、Residual Volatility（0.74 DASTD + 0.16 CMRA + 0.10 HSIGMA，且对 Beta 正交）、Growth（0.47 SGRO + 0.24 EGRO + 0.18 EGIBS + 0.11 EGIBS_s）、Book-to-Price（1.00 BTOP）、Leverage（0.38 MLEV + 0.35 DTOA + 0.27 BLEV）、Liquidity（0.35 STOM + 0.35 STOQ + 0.30 STOA）及 Non-linear Size（Size 立方对 Size 回归加权正交）。作为全库风险模型与因子中性化基准规范，本文档仅定义公式不含回测绩效。
 ---
