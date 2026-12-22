@@ -2,8 +2,8 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G15 合计新增 **261 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20 + G14: 16 + G15: 17），全库研报升至 **344 篇 Tier-1 精读**（168 篇 `broker_pdf` + 81 篇开源证券微信 + 92 篇 `academic_paper` + 3 篇 `internal_synthesis`；**98 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **1,025 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,341` 张，可迁移期货突破 **1,071** 张）与 `broker_extracted`（`2,404` 张，含 `77` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,658` 张**，去重有效 **`4,581` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-23f873bb7830`）。  
-> **上游仓库清零进度**：(1) **arXiv PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量核验，拦截 33 篇错标非金融论文）；(3) **`QuantsPlaybook` 100% 高价值专题清零**；(4) **`SellSide-Multifactor-Replication` 100% 清零**；(5) **`Quant-Report` 财通星火 01–14、海通高频 L2、Barra 核心、光大多因子全系、北向资金与新闻舆情 100% 高价值收口**。  
+> **本次入库成果**：Wave G1–G16 合计新增 **278 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20 + G14: 16 + G15: 17 + G16: 17），全库研报升至 **361 篇 Tier-1 精读**（185 篇 `broker_pdf` + 81 篇开源证券微信 + 92 篇 `academic_paper` + 3 篇 `internal_synthesis`；**110 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **1,046 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,362` 张，可迁移期货突破 **1,091** 张）与 `broker_extracted`（`2,404` 张，含 `83` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,679` 张**，去重有效 **`4,596` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-00679c0422e5`）。  
+> **上游仓库清零进度**：(1) **arXiv PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量核验，拦截 33 篇错标非金融论文）；(3) **`QuantsPlaybook` 100% 高价值专题清零**；(4) **`SellSide-Multifactor-Replication` 100% 清零**；(5) **`Quant-Report` 100% 高价值全仓收口**（财通星火、海通高频 L2、Barra、光大、北向、舆情、广发多因子情景/非线性/执行/SLP 全收口）；(6) **`huatai-finengi-report` 进阶人工智能系列（AI1–45）100% 高价值收口**（仅余非 AI 经典板块待 Wave G17 终局收口）。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
 ---
@@ -383,6 +383,29 @@
 | `pdf_htsc_northbound_inst_2022` | 2022-10-27 | `华泰证券` | `sector_style_rotation` | 2 | `5031502` | 北向机构拆解 360 指标与 6 事件情绪择时（同比周/双周超额 `15.4%/16.2%`；**警示 2024-08 数据断源、优选名单前视与 5 处勘误**） |
 | `pdf_zts_news_sentiment_2020` | 2020-08-24 | `中泰证券` | `alpha_factor` | 1 | — | 通联新闻舆情三重清洗（基本面+强相关+去重提多空至 `8.10%`；**警示 NLP 训练窗 2014–2019 样本内泄漏**） |
 | `pdf_cms_news_sentiment_2022` | 2022-09-16 | `招商证券` | `alpha_factor` | 2 | — | 数库新闻情绪中性化（周频 `21.96%`/SR `3.15`；融入 Adaboost 将 300 夏普由 `0.67` 提至 `2.68`；**标日期错位与换手/费率不明**） |
+
+### Wave G16：`Quant-Report` 广发多因子终局清仓（6 篇）+ `huatai-finengi-report` 进阶 AI 系列 100% 收口（11 篇）（17 篇 / 21 卡）
+*早停跳过一致/被后续完全涵盖/基础入门报告清单（节约约 300+ 页重复阅读）：(a) 广发多因子：`12/20`（早期 2012–2014 风格均值回归被海通 26/光大 29 覆盖）、`15/17`（2013 样本分类事件表）、`16`（传统 KDJ 指标）及早期基础篇 `1–10/19/21/22/24`；(b) 华泰 AI 系列：`AI15`（早期表格 CNN 已被 AlphaNet AI32/34 全面超越）、`AI16`（分组 TSCV 结论已由本批 `AI19` 全文复验并收编）、`AI18`（调仓频率已由已入库 `AI39` 周频实证延伸）、`AI28`（AI1–27 概览汇总）、`AI35/AI36/AI38`（单/多资产 WGAN/RGAN 已被本批 `AI44` W-DCGAN 9+5 程式化事实横向评测完整涵盖与超越）及早期算法科普 `AI1–9/31/33/40`。*
+
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 核心亮点与审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `pdf_gfzq_mf11_turnover_halflife_2012` | 2012-06-29 | `广发证券` | `portfolio_risk` | 1 | `1096079` | 多因子 11：10 因子半衰期实测与信号层最优衰减平滑（EP/SP/BP 换手降 35–37% 保 90–92% IR；股息率 T=9m 换手砍半） |
+| `pdf_gfzq_mf13_nonlinear_alpha_2012` | 2012-09-19 | `广发证券` | `alpha_factor` | 2 | — | 多因子 13：三类因子非线性形态识别，三次多项式映射（6 因子 IR `0.86->1.48`）与 10 组条件哑变量交互（换手年化 `22%->36%`） |
+| `pdf_gfzq_mf14_contextual_alpha_2012` | 2012-11-16 | `广发证券` | `portfolio_risk` | 1 | — | 多因子 14：千股千面情景加权矩阵 $f_i=F_i' C d_i$（分层强度 DEV 拆 12 情景，2007–2012 连续 6 年全胜等权；标 3 处排版勘误） |
+| `pdf_gfzq_mf18_attr_dynamic_2013` | 2013-09-02 | `广发证券` | `portfolio_risk` | 1 | — | 多因子 18：有效分档 $F_i$ vs 组合实际分档 $G_i$ 暴露稀释归因与逐步回试挽回（多头 IR `1.47->1.65`/胜率 `65.6%->71.9%`） |
+| `pdf_gfzq_mf23_hedge_timing_gap_2015` | 2015-04-14 | `广发证券` | `microstructure_execution` | 1 | — | 多因子 23：亿元级 Alpha 对冲 30 种期现同步执行矩阵（异步 VaR 达 `-2.45%`，全天同步 `S9-F3` 最省、收盘同步 `S10-F2` 波动最小） |
+| `pdf_gfzq_mf25_slp_reversal_2015` | 2015-08-27 | `广发证券` | `alpha_factor` | 1 | `1347695` | 多因子 25：因果分段斜率反转 `SLP`（多空 `67.24%`/IR `3.36` 碾压 5 日反转；**审计拦截 p.21 误加绝对值与缺失 $\delta_P$ 参数**） |
+| `pdf_htsc_ai10_cycle_rf_2018` | 2018-03-20 | `华泰证券` | `ai_ml_infrastructure` | 1 | — | AI10：证明线性模型因 $z_1\cdot x_i=0$ 无法宏观择时，深 RF + 6m 短窗融合三周期（N=4 超额 `22.51%`/IR `3.18`；警示零费/端点漂移） |
+| `pdf_htsc_ai11_stacking_2018` | 2018-05-03 | `华泰证券` | `ai_ml_infrastructure` | 1 | `5931044` | AI11：异质算法×异质窗口 Stacking（`XGB72m+LR6m`，S=Sharpe/Corr；MDD `23.28%->8.92%`/IR `3.70`/多空 SR `5.03`；标 2m 空窗缺陷） |
+| `pdf_htsc_ai12_feat_sel_2018` | 2018-07-25 | `华泰证券` | `ai_ml_infrastructure` | 1 | `5931043` | AI12：6 大特征选择实证，`F+FPR` 提 500 增强至 `17.78%`/IR `2.78`（证伪 L1-SVM/RF 给树做前置筛选，精选池增益 `<3%`） |
+| `pdf_htsc_ai13_custom_loss_2018` | 2018-08-02 | `华泰证券` | `ai_ml_infrastructure` | 2 | `5931042` | AI13：自定义 XGBoost `grad/hess` 换手惩罚损失（$\lambda=0.1$ 降换手 `8.2pp` 且超额升至 `17.73%`；**捕获 p.6 FP/FN 定义完全写反**） |
+| `pdf_htsc_ai17_labeling_2019` | 2019-03-13 | `华泰证券` | `ai_ml_infrastructure` | 2 | `3676160` | AI17：100 种子标注实证，XGBR 胜 XGBC、风险标签精准对齐、多标签 `XGBR-Combine` 1% 偏离 IR `3.16`/Calmar `3.87`/种子方差降 21% |
+| `pdf_htsc_ai19_bootstrap_2019` | 2019-04-22 | `华泰证券` | `ai_ml_infrastructure` | 1 | `3713163` | AI19（收编 AI16）：分组 TSCV + 三层 Bootstrap RM-ANOVA（月份抽样 Top std `13.45%`；**捕获图 55 夏普算高 5 倍至 `3.13` 重大 Bug**） |
+| `pdf_htsc_ai20_randseed_2019` | 2019-04-29 | `华泰证券` | `ai_ml_infrastructure` | 1 | `3722628` | AI20：4 模型×100 种子（ANN 极差 `>1.5–2%` 必须多因子集成）与 XGB 四源 CV 全景（回测期 `63.34%` >> 种子 `1.25%`） |
+| `pdf_htsc_ai27_xai_shap_2020` | 2020-02-06 | `华泰证券` | `ai_ml_infrastructure` | 2 | `4157154` | AI27：6 大 XAI 与 TreeSHAP 解剖黑箱（`return_12m` 非对称 U、`rating_average` 反转追涨交互、`6` 零贡献剪枝；标图 15 笔误） |
+| `pdf_htsc_ai37_news_bert_2020` | 2020-10-22 | `华泰证券` | `alpha_factor` | 1 | `4356032` | AI37：清洗新闻 30d 衰减因子（300 RankIC `6.13%`/多空 `18.73%`）+ 轻量 `RoBERTa-tiny-clue`（28.3MB/Acc `0.9826`）+ Google LIT |
+| `pdf_htsc_ai43_factor_view_rf_2021` | 2021-03-10 | `华泰证券` | `ai_ml_infrastructure` | 1 | `4455714` | AI43：Cython 魔改 sklearn 顶层先验深度约束随机森林（800 价值/成长/质量 d=3 年化 `14.1–14.6%`；**审计缺失 d=0 无约束对照**） |
+| `pdf_htsc_ai44_wdcgan_2021` | 2021-04-13 | `华泰证券` | `ai_ml_infrastructure` | 1 | `4482314` | AI44（收编 AI35/36/38）：去 Tanh 全卷积 `W-DCGAN` 9+5 程式化事实严测唯一通过 Hurst>0.5（**捕获伪代码 3 Bug + 图 38 漏开根号**） |
 
 ---
 
