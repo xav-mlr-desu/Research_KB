@@ -8,10 +8,10 @@
 
 | 资产 | 文件路径 | 规模 | 说明 |
 | :--- | :--- | ---: | :--- |
-| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,731` 篇 | 含 `reports`/`factors`/`factor_desk_status`(`7,959`)/`doc_aliases`/`archetypes`/`syntheses`、统一排序视图与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析；当前 `catalog_revision = kb2-b900c94f793c`） |
-| **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `271` 篇 | `118` `broker_pdf`（27 家机构，含华泰 38/海通 19/光大 9/财通 7/广发 6/方正 5/国信 3/华创 3 等）+ `81` 开源证券微信 + `72` `academic_paper`（58 家机构）；其中 **广义策略/执行/组合风控 `153` 篇（56.5%）**（完整交易/配置/择时/轮动/事件/套利 `105` 篇 vs `alpha_factor` `86` 篇）；Wave G1–G11 新增 **188 篇**，**68 篇**重叠历史 `rpt_*` 已动态去重升级 |
-| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,731` 篇 | `271` Tier-1 + `1` 因子日历合集 + `16,459` 历史卖方研报（自动补回 `2,680` 篇缺失机构名） |
-| **统一跨资产因子/模型卡片库** | `catalog/factors_unified.jsonl.gz` | `4,475` 张 | 去重有效 **`4,435` 张**，可执行 DSL **`641` 张**（去重有效 `631` 张）。按**实证状态**平权管理：`127` `local_oos_verified_strong` / `91` `local_oos_verified_weak` / `3,551` `broker_reported` / `576` `blocked_data` / `98` `local_falsified` / `17` `local_redundant` / `15` `impl_bug_flagged`。三路平权溯源通道：`broker_extracted` `2,404`（`40` 张同源重复已标去重）、`curated_digest` `1,158`（Wave G1–G11 新增 `842` 张；含 `337` 期货主标/`955` 可迁移期货）、`factor_calendar` `913`（含 `69` 期货原生因子）。*注：`Tier-1/2/3` 仅适用于研报正文颗粒度（`reports.curation_tier`），不作为因子分级；`catalog/factors_curated.jsonl` 仅为新精读报告的 ETL 增量输入台账。* |
+| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,741` 篇 | 含 `reports`/`factors`/`factor_desk_status`(`8,215`)/`doc_aliases`/`archetypes`/`syntheses`、统一排序视图与中文分词 BM25 全文检索（支持旧 `report_id` 别名解析；当前 `catalog_revision = kb2-d6836905381a`） |
+| **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `291` 篇 | `132` `broker_pdf`（28 家机构，含华泰 44/海通 19/光大 12/财通 7/广发 7/方正 5/招商 3/国信 3/华创 3/东方 3 等）+ `81` 开源证券微信 + `78` `academic_paper`（63 家机构）；其中 **广义策略/执行/组合风控 `168` 篇（57.7%）**（完整交易/配置/择时/轮动/事件/套利 `116` 篇 vs `alpha_factor` `90` 篇）；Wave G1–G12 新增 **208 篇**，**78 篇**重叠历史 `rpt_*` 已动态去重升级 |
+| **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,741` 篇 | `291` Tier-1 + `1` 因子日历合集 + `16,449` 历史卖方研报（自动补回 `2,680` 篇缺失机构名） |
+| **统一跨资产因子/模型卡片库** | `catalog/factors_unified.jsonl.gz` | `4,565` 张 | 去重有效 **`4,521` 张**，可执行 DSL **`646` 张**（去重有效 `636` 张）。按**实证状态**平权管理：`127` `local_oos_verified_strong` / `91` `local_oos_verified_weak` / `3,641` `broker_reported` / `576` `blocked_data` / `98` `local_falsified` / `17` `local_redundant` / `15` `impl_bug_flagged`。三路平权溯源通道：`broker_extracted` `2,404`（`44` 张同源重复已标去重）、`curated_digest` `1,248`（Wave G1–G12 新增 `932` 张；含 `352` 期货主标/`1,008` 可迁移期货）、`factor_calendar` `913`（含 `69` 期货原生因子）。*注：`Tier-1/2/3` 仅适用于研报正文颗粒度（`reports.curation_tier`），不作为因子分级；`catalog/factors_curated.jsonl` 仅为新精读报告的 ETL 增量输入台账。* |
 | **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
 | **全景专题综述** | `syntheses/*.md` | `5` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录、2024–2026 券商增量综述与 **2026 GitHub/海外量化全景索引** |
 | **GitHub/arXiv 上游源清单** | `catalog/github_sources_manifest.jsonl` | `17` 项 | `16` 个已浅克隆 GitHub 仓库 + `20` 篇开放 arXiv PDF（原件存于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook） |
@@ -104,7 +104,7 @@ python3 /home/xav/project/Research_KB/tools/validate_kb.py
 ```text
 Research_KB/
 ├── schema/                 # v2.0 9 轴 MECE 受控词表与机构归一化
-├── digests/                # 271 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
+├── digests/                # 291 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
 ├── syntheses/              # 5 篇跨资产专题全景综述（含 2026 GitHub/海外量化索引）
 ├── catalog/
 │   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）

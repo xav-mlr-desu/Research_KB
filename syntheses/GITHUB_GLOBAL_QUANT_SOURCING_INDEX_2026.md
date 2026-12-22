@@ -2,7 +2,7 @@
 
 > **生成日期**：2026-12-20  
 > **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G11 合计新增 **188 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9 纯策略: 20 + G10 纯策略二: 20 + G11 拥挤度/风控/宏观/海外商品: 20），全库研报升至 **271 篇 Tier-1 精读**（118 篇 `broker_pdf` + 81 篇开源证券微信 + 72 篇 `academic_paper`；其中 **广义策略/执行/组合风控 `153` 篇 / 56.5%**，完整策略 `105` 篇 vs `alpha_factor` `86` 篇；**68 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **842 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,158` 张）与 `broker_extracted`（`2,404` 张，含 `40` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,475` 张**，去重有效 **`4,435` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-b900c94f793c`）。  
+> **本次入库成果**：Wave G1–G12 合计新增 **208 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80），全库研报升至 **291 篇 Tier-1 精读**（132 篇 `broker_pdf` + 81 篇开源证券微信 + 78 篇 `academic_paper`；其中 **广义策略/执行/组合风控 `168` 篇 / 57.7%**，完整策略 `116` 篇 vs `alpha_factor` `90` 篇；**78 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **932 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,248` 张，可迁移期货突破 **1,008** 张）与 `broker_extracted`（`2,404` 张，含 `44` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,565` 张**，去重有效 **`4,521` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-d6836905381a`）。  
 > **arXiv PDF 清零**：已下载的 **20/20 篇**开放获取 arXiv 论文 PDF 已 **100% 完成 Tier-1 精读**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期（静默至 2026-12-22 晚），本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
@@ -288,6 +288,30 @@
 | `gh_qp_guosen_sentiment_index_timing` | 2014-08-04 | `国信证券` | `timing_regime` | 2 | — | 国信投资者情绪指数 GSISI（**拦截收益率喂入 `talib.BETA` 与奇偶分支反转**） |
 | `gh_qp_dfzq_dfq2020_risk_model` | 2020-05-28 | `东方证券` | `portfolio_risk` | 5 | — | 东方 A 股因子风险模型 DFQ-2020（**标注同目录 `.ipynb` 实为旧篇基金经理错位代码**） |
 | `gh_qp_htsec_hf68_fund_overweight` | 2020-07-07 | `海通证券` | `alpha_factor` | 3 | — | 选股因子 68：基金重仓超配与指增（**拦截分页步长 Bug 每季只抓 3,000 条与幽灵持仓**） |
+
+### Wave G12：风险平价/能源期货/因子投资时钟/黄金/MSCI拥挤度与多券商代码审计（20 篇 / 90 卡）
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 历史 `rpt_*` 合并 | 标题 / 策略亮点与审计要点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `arxiv_1403_1889` | 2014-03-07 | `Amundi_Roncalli` | `portfolio_risk` | 6 | — | Introduction to Risk Parity and Budgeting（151 页配套习题解集，覆盖 ERC/ES-RB/BAB） |
+| `paper_noguer_2020_drl_asset_alloc` | 2020-10-09 | `NYU_Courant_Wright` | `ai_ml_infrastructure` | 4 | — | 美股 DRL 资产配置（PVM+5bp 扣费，LSTM SR `0.63`；标样本数/Ticker 笔误） |
+| `paper_bodnar_2020_bayesian_quantile_port` | 2020-12-03 | `Stockholm_University` | `portfolio_risk` | 4 | — | 贝叶斯分位数投资组合（Student-t 后验预测降 VaR 突破率 45%–55%） |
+| `paper_kristoufek_2014_energy_leverage` | 2014-03-01 | `Charles_University` | `timing_regime` | 4 | — | 能源期货杠杆效应（Brent/WTI 负杠杆，天然气显著**反杠杆 `+0.1110`**） |
+| `paper_wu_2021_price_graphs_gnn` | 2021-11-01 | `Beihang_University` | `ai_ml_infrastructure` | 4 | — | 价格图谱（**纠正文件名误标：实为 VG+`struc2vec`+DARNN+CAAN，沪深300 `cn_onshore`**） |
+| `pdf_htsc_factor_cyc02_clock_2018` | 2018-10-11 | `华泰证券` | `sector_style_rotation` | 4 | `2232037` | 因子周期 2：周期视角下的因子投资时钟（定性框架，无回测指标） |
+| `pdf_htsc_ind08_cycle_asset_rot_2019` | 2019-07-02 | `华泰证券` | `asset_allocation_fof` | 5 | `3797118` | 行业轮动 08：再探周期视角资产轮动（Lowess 股债金年化 `10.13%` / SR `2.00`） |
+| `pdf_htsc_bl_ind_alloc_2016` | 2016-08-30 | `华泰证券` | `sector_style_rotation` | 3 | — | BL 模型行业配置实证（审计 `Q` 量纲与正文符号笔误） |
+| `pdf_htsc_gold_short_term_2020` | 2020-05-06 | `华泰证券` | `asset_allocation_fof` | 5 | `4236135` | 黄金短期价格影响因素与规律（四层框架含 COMEX 资金空头低位） |
+| `pdf_htsc_index_enh_guide_2018` | 2018-05-31 | `华泰证券` | `portfolio_risk` | 6 | `9338096` | 指数增强方法汇总及实例（纠偏摘要 `3.91%` vs 表 44 `4.76%` 冲突） |
+| `pdf_ebscn_mf10_ortho_timing_2018` | 2018-03-10 | `光大证券` | `timing_regime` | 4 | — | 多因子 10：因子正交与分类模型动态权重择时（修正 GS 正交公式笔误） |
+| `pdf_ebscn_mf23_hs300_enh_2019` | 2019-08-04 | `光大证券` | `portfolio_risk` | 4 | `3862975` | 多因子 23：沪深 300 指数增强（纠偏表 6 绝对/相对最大回撤列头对调） |
+| `pdf_ebscn_mf34_analyst_rec_2020` | 2020-06-07 | `光大证券` | `event_driven` | 5 | `4258154` | 多因子 34：卖方分析师推荐选股策略（PNG 核验表 2 分位与表 13 冲突） |
+| `paper_msci_integrated_crowding` | 2018-06-01 | `MSCI` | `portfolio_risk` | 6 | — | MSCI Integrated Factor Crowding 白皮书（五维合成；注权重未公开） |
+| `pdf_hbzq_private_enh_barra_2022` | 2022-11-29 | `华宝证券` | `portfolio_risk` | 4 | — | 主动暴露的得与失：Barra 到私募指增分析方法 |
+| `gh_qp_cms_firm_lifecycle_2022` | 2022-02-25 | `招商证券` | `alpha_factor` | 6 | — | 企业生命周期因子有效性（**拦截 `Sales2EV` 误加现金、`strong_factor` 全样本前视**） |
+| `gh_qp_dfzq_fund_mgr_alpha_2019` | 2019-11-27 | `东方证券` | `alpha_factor` | 3 | `4028303` | 优秀基金经理超额收益（**拦截行业映射覆盖全局、`qcut` 前视与夏普漏年化**） |
+| `gh_qp_gfzq_cgo_disposition_2017` | 2017-07-07 | `广发证券` | `alpha_factor` | 4 | `3739511`/`3742105` | CGO 处置效应与风险偏好（**拦截 `expanding(15)`+`high.min()` 与 `iloc[1:]` 误删 `CGO_20`**） |
+| `gh_qp_axzq_northbound_ability_2020` | 2020-06-24 | `安信证券` | `timing_regime` | 5 | — | 北向资金交易能力检验（**拦截阈值反转致滞回死区塌缩、无 `shift(-1)` 前视**） |
+| `gh_qp_htsc_ffscore_value_2017` | 2017-02-09 | `华泰证券` | `alpha_factor` | 4 | `3732699` | 华泰 FFScore 基本面量化（**拦截 `end_date!="2200-01-01"` 反转滤除活跃股、`roa2` 缺括号**） |
 
 ---
 
