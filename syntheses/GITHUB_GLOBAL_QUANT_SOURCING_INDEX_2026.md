@@ -1,9 +1,9 @@
 # GitHub 与海外开源量化研报/论文精选与落地全景索引（2026）
 
-> **生成日期**：2026-12-20（**高价值收口更新**：2026-12-22，Wave G1–G17 全收口）  
-> **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 20 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 615 份 PDF、101 个 Notebook）。  
-> **本次入库成果**：Wave G1–G17 合计新增 **296 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20 + G14: 16 + G15: 17 + G16: 17 + G17: 18），全库研报升至 **379 篇 Tier-1 精读**（203 篇 `broker_pdf` + 81 篇开源证券微信 + 92 篇 `academic_paper` + 3 篇 `internal_synthesis`；**124 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **1,070 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,386` 张，含 `379` 期货主标 / `1,108` 可迁移期货）与 `broker_extracted`（`2,404` 张，含 `83` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,703` 张**，去重有效 **`4,620` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-991f25bf2c0c`）。  
-> **上游仓库高价值精髓 100% 收口达成（Wave G1–G17）**：(1) **arXiv 开放 PDF 100% 清零**（20/20）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量核验，拦截 33 篇错标非金融论文）；(3) **`QuantsPlaybook` 100% 高价值专题与代码审计清零**；(4) **`SellSide-Multifactor-Replication` 100% 清零**；(5) **`Quant-Report` 100% 高价值全仓收口**（财通星火、海通高频 L2、Barra、光大、北向、舆情、广发多因子情景/非线性/执行/SLP 全收口，跳过 9 份中特估主题报告）；(6) **`huatai-finengi-report` 100% 高价值精髓收口**（AI1–45 进阶系列 + 协方差/风险预算 CCD/周期拐点/情绪 21 指标/低开高开异象/农历效应/债券趋势压力测试/行业轮动 1·3·4·5·7/FOF 仓位·能力·持续性·SDS 风格稳定全收口；仅留 2016–2019 入门科普/市场点评/周期哲学等低边际长尾未硬清仓）。  
+> **生成日期**：2026-12-20（**前沿靶向增强更新**：2026-12-24，Wave G1–G18）  
+> **来源范围**：16 个已浅克隆 GitHub 仓库（记录于 [github_sources_manifest.jsonl](../catalog/github_sources_manifest.jsonl)）+ 32 篇已校验开放获取 arXiv PDF（原件统一落盘于 `.gitignore` 忽略目录 `raw_sources/github/`，共 627 份 PDF、101 个 Notebook）。  
+> **本次入库成果**：Wave G1–G18 合计新增 **308 篇 Tier-1 代码/图表核验精读**（G1–G7: 109 + G8: 19 + G9–G12: 80 + G13: 20 + G14: 16 + G15: 17 + G16: 17 + G17: 18 + G18: 12），全库研报升至 **391 篇 Tier-1 精读**（203 篇 `broker_pdf` + 81 篇开源证券微信 + 104 篇 `academic_paper` + 3 篇 `internal_synthesis`；**124 篇**重叠历史 `rpt_*` 已动态去重升级）；同期产出 **1,106 张**核验因子/策略/模型卡，经 `curated_digest` 溯源台账（累计 `1,422` 张，含 `391` 期货主标 / `1,144` 可迁移期货）与 `broker_extracted`（`2,404` 张，含 `83` 张同源去重）、`factor_calendar`（`913` 张）平权汇入统一跨资产库（共 **`4,739` 张**，去重有效 **`4,656` 张**，按 `empirical_status` 统一分级；当前 `catalog_revision = kb2-836e40c83118`）。  
+> **上游仓库高价值精髓收口 + 前沿靶向增强（Wave G1–G18）**：(1) **arXiv 开放 PDF 32/32 精读**（含 Wave G18 新增 12 篇 2025–2026 做市/LOB/CFM 微结构/期货曲线/非高斯风险前沿论文）；(2) **`CTA-Quant-Papers` 100% 清零**（100 份 PDF 全量核验，拦截 33 篇错标非金融论文）；(3) **`QuantsPlaybook` 100% 高价值专题与代码审计清零**；(4) **`SellSide-Multifactor-Replication` 100% 清零**；(5) **`Quant-Report` 100% 高价值全仓收口**（财通星火、海通高频 L2、Barra、光大、北向、舆情、广发多因子情景/非线性/执行/SLP 全收口，跳过 9 份中特估主题报告）；(6) **`huatai-finengi-report` 100% 高价值精髓收口**。  
 > **防风控背景**：微信 `appmsgpublish` 处于 48–72 小时冷却期，本轮全部数据均来自公开 GitHub 仓库与 arXiv 官方开放资源，零触碰微信接口。
 
 ---
@@ -431,6 +431,22 @@
 | `pdf_htsc_ind13_cov_cond_2020` | 2020-10-27 | `华泰证券` | `portfolio_risk` | 1 | `4359622` | 行业轮动 13：条件协方差 7 大全球资产池横评——`Barra USE4S` 赢最小波动、`LsI/LsCORR` 赢权益目标波动、**`DCC-GARCH` 赢全球商品/全球国债与国内 14 大类限空最小波动** |
 | `pdf_htsc_sentiment_timing_2021` | 2021-02-04 | `华泰证券` | `timing_regime` | 3 | `4583076` | 情绪面 21 指标择时横评：`IC00/IF00` 年化基差 Aberration（SR **`1.93`/MDD `2.60%`/PBO `10%`** & SR `1.56`）、`50ETF` OI PCR YOY（`13.75%`/SR `1.09`）与成交额广度 CMO/DMA 胜出（标图 17/37 勘误） |
 
+### Wave G18：2025–2026 前沿靶向增强（做市逆向选择 / CFM 微结构与 Tick Size 短趋势失效 / 商品曲线价差 / 非高斯协方差与四阶矩风险，12 篇 / 36 卡）
+| `doc_id` | 日期 | 机构 | 领域 | 卡片 | 外部 ID | 标题 / 核心实证与落地亮点 |
+| :--- | :---: | :--- | :--- | ---: | :---: | :--- |
+| `arxiv_2502_18625` | 2025-02-25 | `Oxford_Man` | `microstructure_execution` | 3 | `arXiv:2502.18625v2` | The Market Maker's Dilemma（Binance BTCUSDT 实盘实验揭示成交率与逆向选择负相关；朴素做市 SR `-109.0`，反向反转 LR/RF 提至 `+11.97/+26.12`，标依赖 `0.5bp` 返佣与 §7.1 笔误） |
+| `arxiv_2610_21510` | 2026-10-15 | `nuconstruct` | `microstructure_execution` | 3 | `arXiv:2610.21510v1` | How Much Screening Buys a Second?（厚尾跳空下 12s 场所须筛选 `84.5%–87.8%` 知情流才能追平 1s，顺逆趋势差 `-11.1 bps`；可预测漂移应重定中心而非加宽价差） |
+| `arxiv_2510_26438` | 2025-10-30 | `UCL_JPMorgan` | `microstructure_execution` | 3 | `arXiv:2510.26438v2` | Impulse Control MM in Hawkes LOB（双网络 PPO+SIL 模拟 SR `31.54/28.81` 但 4bp 成本崩至 `-5.67/-25.22`；揭示指数核 MO-Hawkes 诱发 Pump & Dump 套利漏洞） |
+| `arxiv_2507_06345` | 2025-07-08 | `ETH_Zurich` | `microstructure_execution` | 3 | `arXiv:2507.06345v2` | RL Execution with Market & Limit Orders（Logistic-Normal Actor-Critic 联合配市价/5 档限价/撤单，胜 TWAP `+0.33~+1.68` ticks/手，高适配 CTP 500ms 快照） |
+| `arxiv_2607_01550` | 2026-07-02 | `CFM_Paris` | `microstructure_execution` | 3 | `arXiv:2607.01550` | Is Trend Still Your Friend?（101 期货 1995–2025 含中国商品：**归一化 Tick Size `ρ̄` 是短趋势生死分水岭**——ST 品种崩塌至 ~0，LT 稳守 `1.0–1.2`，被动挂单无法挽救） |
+| `arxiv_2506_07711` | 2025-06-09 | `CFM_Paris` | `microstructure_execution` | 3 | `arXiv:2506.07711` | Square-root Impact, Order Imbalance & Vol（广义幂次失衡 `I^a` 峰值在股票 `a*≈0.5` vs 大 Tick 期货 `a*≈1.0`；跨元订单记忆 `γ_×=1-2β≈0.6`） |
+| `arxiv_2509_21244` | 2025-09-25 | `CFM_Paris` | `microstructure_execution` | 3 | `arXiv:2509.21244` | Multivariate Quadratic Hawkes II（仅用 1m OHLC 即可校准！发现 E-mini 跨 Zumbach、股油 `-0.28~-0.30` 与股债 `+0.14~+0.19` 同步实现协方差反馈） |
+| `arxiv_2612_31148` | 2026-12-18 | `Wells_Fargo` | `ai_ml_infrastructure` | 3 | `arXiv:2612.31148` | Beyond DeepLOB: PVSLOB & VGLOB（FiLM 原始价差+OBI 门控领跑 `k=10/50` 达 `81.38%/90.91%`，三流 BiN 量价分离领跑 `k=100` 达 `92.41%` 且反转误差降 `58%`） |
+| `arxiv_2610_28071` | 2026-10-20 | `Univ_Copenhagen` | `derivatives_arb` | 3 | `arXiv:2610.28071` | Arithmetic Commodity Futures & CSO（WTI 算术 HJM 状态降半支持负油价与 CSO 半闭式；VC3 降 CSO MAE `37.6%→14.5%`，无模型 Bachelier 去相关性直迁 CTA） |
+| `arxiv_2509_13923` | 2025-09-17 | `CFM_Paris` | `portfolio_risk` | 3 | `arXiv:2509.13923` | Holdout CV for Non-Gaussian Cov（Weingarten 积分揭示厚尾惩罚放大 `(3γ-1)/2` 倍，`k_opt ~ c√n`；高 `γ` 市场严禁默认 10% 测试切分；标 Eq.91–93 笔误） |
+| `arxiv_2612_04096` | 2026-12-08 | `Valeyre_Research` | `portfolio_risk` | 3 | `arXiv:2612.04096` | Correlation Matrix Diffusion（10–50d 相关扩散由特征向量旋转主导；固定长期相关阵 `C_p0`+OU 因子方差 FCL 平均排名 **`1.2`** 碾压 Wishart `4.5`/WF `5.3`） |
+| `arxiv_2612_01061` | 2026-12-01 | `UNSW_UTAustin` | `portfolio_risk` | 3 | `arXiv:2612.01061` | Portfolio Fourth Moments in Sign-Sym Basis（去对角无偏 `U`-统计量；但 1970–2026 实证单参数椭圆基准 `κ̂(w'Sw)^2` 在 `T≤4000` 排第 1 达 16/24 次，警示短块 MoM 负偏） |
+
 ---
 
 ## 三、按三大下游项目拆分的 P0 / P1 落地实施清单
@@ -484,3 +500,14 @@
   - `pdf_htsec_hf75_lob_recon` / `hf85` / `dfzq_factor79`（LOB 还原与逐笔主买/大单隐藏信息）、`arxiv_2309_11400` / `arxiv_2009_07892`（10 档 LOB Transformer vs LSTM 与日内订单轨迹最优执行）、`pdf_gfzq_mf23_hedge_timing_gap_2015`（期现同步执行矩阵）。
 - **FOF 选基与风险护栏**：
   - `pdf_htsc_fund_ability_boot_2020` / `fund_persist_2020` / `fund_style_sds_2020` / `fund_pos_reg_2018` 均含已知审计算法缺陷（对应卡片已标 `impl_bug_flagged`）：实盘前必须改用 Fama-French (2010) 联合日期块 Bootstrap、加入 `>=3y` 存续门槛、非负约束 RBSA 与贝叶斯胜率收缩，并剔除 2 个月财报披露前视。
+
+### 3.5 Wave G18 前沿靶向增强落地清单（2026-12-24）
+- **`hft_maker`（高频做市与执行）**：
+  - `arxiv_2610_21510`（无高斯假设的盈亏平衡半价差与中心重定定理：有漂移 alpha 应平移报价中心而非加宽双边价差）+ `arxiv_2502_18625`（慢周期 1–5s 反转筛选逆向选择毒流）+ `arxiv_2510_26438`（timing-gate + action 拆分 + SIL 仿真的幂律核无套利约束）；
+  - `arxiv_2612_31148`（VGLOB 原始价差+OBI FiLM 门控 + PVSLOB 三流 BiN 量价分离）+ `arxiv_2507_06345`（5 档快照 Logistic-Normal 混合市价/限价执行）；
+  - `arxiv_2506_07711`（大 Tick 期货改用 `a*≈1.0` 失衡，小 Tick/股票用 `a*≈0.5` 凹失衡）+ `arxiv_2509_21244`（仅 1m OHLC 即可校准的跨品种 Zumbach 与实现协方差反馈）。
+- **`Futures`（CTA Tick-Size 机制筛选与商品曲线）**：
+  - `arxiv_2607_01550`：立刻对国内 40+ 商品与股指/国债期货计算滚动波动率归一化 Tick Size `ρ̄`，作为短周期趋势策略准入/分仓核心开关（避开 ST 失效区）；
+  - `arxiv_2610_28071`：无模型 Bachelier 跨期去相关性指标 `s_CS^2/(2*s_1^2)` 与曲线斜率协同监控月差拥挤度。
+- **`Ashare_LFT`（协方差 / 相关扩散 / 尾险风控）**：
+  - `arxiv_2509_13923`（按真实峰度 `γ` 调整 Holdout 测试集比例，避免高厚尾市场误用默认 10% 切分）+ `arxiv_2612_04096`（固定长期因子相关阵 + OU 因子条件方差 FCL 动态更新，避开高维相关系数过拟合）+ `arxiv_2612_01061`（滚动四阶矩首选单参数椭圆收缩基准而非短块 MoM）。
