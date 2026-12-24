@@ -213,7 +213,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 211,
-      "report_count": 380,
+      "report_count": 383,
       "broker_count": 53,
       "latest_year": "2026",
       "top_anchors": [
@@ -276,7 +276,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 199,
-      "report_count": 1537,
+      "report_count": 1540,
       "broker_count": 31,
       "latest_year": "2026",
       "top_anchors": [
@@ -950,7 +950,7 @@
       "priority_score": 65.0,
       "dormant_warnings": [],
       "legacy_report_count": 779,
-      "report_count": 1537,
+      "report_count": 1540,
       "broker_count": 90,
       "latest_year": "2026",
       "top_anchors": [
@@ -1772,7 +1772,7 @@
         "BANK_DORMANT_NAIVE_CPPI 实证警告：A股尖底暴拉专杀滞后回撤砍仓，仓位控险须改用前瞻结构特征（如个股相关网络谱风险闸口）而非事后净值触发。"
       ],
       "legacy_report_count": 492,
-      "report_count": 627,
+      "report_count": 630,
       "broker_count": 61,
       "latest_year": "2026",
       "top_anchors": [
@@ -1900,7 +1900,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 130,
-      "report_count": 189,
+      "report_count": 190,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -2026,7 +2026,7 @@
       "priority_score": 52.0,
       "dormant_warnings": [],
       "legacy_report_count": 20,
-      "report_count": 36,
+      "report_count": 37,
       "broker_count": 9,
       "latest_year": "2025",
       "top_anchors": [
