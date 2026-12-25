@@ -521,3 +521,18 @@
 - **`Ashare_LFT`（因子择时 / 组合构建 / 集中度 / 周期切换）**：
   - **因子预测与组合设计**：`twosigma_2019_forecasting_factor_returns`（5 个正溢价宏观因子与截面均值收缩预测）、`dfa_multiple_premiums_comb_vs_integ`（多因子整合 vs 混合的抵消倾斜与换手优势）、`dfa_weighting_systematic_equity`（非价格赋权隐含微盘暴露与 FF5 α 坍缩警示）、`deshaw_2026_concentration_game`（高集中度对主动 breadth 与风险贡献的压缩效应）；
   - **状态识别与跨市场配置**：`duke_harvey_2026_regimes`（7 变量欧氏距离非参数状态择时，视觉核验 CMA 失效与铜-货币政策相关）、`verdad_countercyclical_allocation`（HY 利差+利率曲线周期切换与 200DMA 趋势叠加防回撤）、`gpif_2026_term_spread_erp`（MODWT 小波分解期限利差预测 ERP 及 QE 后失效检验）、`gpif_2025_macro_news_returns_risk`（因果极差标准化宏观惊喜与协方差分解）、`gpif_2021_alt_asset_replication`（低 EV/EBITDA 公募资产复制 PE 与 Okunev-White 去平滑）。
+
+### 3.7 Wave G20 期权/GEX/商品/转债/做市前沿与 Global Research Hub 封箱（2026-12-25）
+> 通道 A + B + D 联打，新增 **29 篇 Tier-1 精读 + 83 张卡片（15 张可执行 DSL）**；`derivatives_arb` 由 14→**24 篇**、`microstructure_execution` 21→**25 篇**、`buy_side_quant` 26→**34 篇**、`academic_paper` 126→**155 篇（113 家机构）**；Global Research Hub 高信号开放 PDF 已 **100% 封箱完毕**。
+- **通道 A（15 篇 arXiv 2024–2026 衍生品/商品/转债/德债微观前沿）**：
+  - **G20-A1 期权 VRP/0DTE/因子动物园（5 篇/14 卡）**：`arxiv_2608_24786`（0DTE SPXW LTR + 保证金感知仓位，修正了作者旧作公式笔误）、`arxiv_2609_31263`（137 期权因子去多重共线性后 4 个存活，但警惕 `λ_s>0` 与负原始收益共存）、`arxiv_2609_19102`（v4 永续方差互换闭式进出场阈值）、`arxiv_2508_16598`（Put-Writing Kelly/VIX 仓位，视觉实锤原文 6 处公式笔误）、`arxiv_2608_20020`（共动重构溢价，非标准方差互换有效）。
+  - **G20-A2 Deep Hedging / 波动率曲面 / 中国可转债（5 篇/15 卡）**：`arxiv_2605_21696`（Deep Hedging 符号蒸馏与 2022/2023 制度失效审计）、`arxiv_2612_30542`（FNUG 因子中性更新门控，零空间投影是核心增益）、`arxiv_2610_25671`（AddMart 无套利曲面重构）、`arxiv_2610_33453`（中国可转债面板预测现实检验：随机游走击败所有基线，5 只妖债占正向误差 74.4%）、`arxiv_2605_12189`（v2 路径依赖下修/强赎深度学习定价，提示未含 PB/股东大会地板）。
+  - **G20-A3 商品期权/月差/换月/季节性/德债期货 LOB（5 篇/15 卡）**：`arxiv_2609_27138`（CME CVOL 大豆曲面驱动随机 Vol-of-Vol）、`arxiv_2606_25811`（层级图月差策略，品种内 `g_UU` 占 IR 的 89.6%，零成本盈亏平衡仅 `1.86 bps`）、`arxiv_2612_04031`（v2 换月连续合约令纸面夏普 `2.58–3.06` 坍缩至 `0.00–0.36`、50%–57.1% 排序翻转）、`arxiv_2609_12227`（商品季节性 SSA 0/18 通过 Holm 检验）、`arxiv_2401_10722`（Eurex 德债期货 L2+成交撤单匹配与无量纲 Tick 充裕度指标）。
+- **通道 B（10 篇 Global Research Hub 封箱尾货）**：
+  - **G20-B1 买方量化收口（5 篇/13 卡）**：`aqr_ilmanen_2025_objective_expected_returns`、`cfai_ilmanen_2026_return_expectations`（140 页 CFA 专著）、`aqr_asness_2024_less_efficient_mkt`、`acadian_ai_systematic_investing`、`rafi_arnott_2026_trifecta_indexing`（视觉补回全部 6 张漏提实证表）。
+  - **G20-B2 机构 AI/利率溢出/离岸 FX（5 篇/14 卡）**：`arxiv_2408_02784`（Andrew Lo LLM 行为偏差效用映射）、`amundi_2026_agentic_ai_finance`（64 页智能体金融综述）、`amro_2026_ust_supply_asean3_yields`（美债供给对 ASEAN+3 国债收益率溢出）、`bis_wp1383_offshore_forwards_em_fx`（NDF 信息份额：IDR 69% / KRW 51% / CNY 18%）、`bis_wp1395_marco_bis_agentic_econ`（BIS 计量智能体复现基准）。
+- **通道 D（5 个新 GitHub 仓库 → 4 篇代码级审计精读 / 12 卡，抓出多项致命 Bug）**：
+  - `gh_hftbacktest_nkaz001`（Rust/Numba 队列位置+延迟+GLFT/OBI，实测 BTCUSDT OBI 收益 `1.39bp→0.86bp→0.44bp` 衰减与 `prob.is_nan()` 隐患）；
+  - `gh_pfhedge_pfnet`（PyTorch Deep Hedging 框架，抓出 `rough_bergomi.py` `T!=1` 缩放 Bug 与 Heston 文档/QE-M 差异）；
+  - `gh_sgx_full_orderbook_hft`（6 个核心 Python 2 Notebook，抓出 4 处标签泄漏/前视/未清洗均值填充）；
+  - `gh_svi_vol_surface_python_2026`（数值实锤复现 `Arbitrage-Free-Volatility-Surface` COS Heston 5.5 倍定价错误 `57.3810` vs `10.4506` 与蝶式套利误判、`FlashAlpha` 错误 Lee 上界与方差互换漏项；相关 3 张卡诚实标记 `impl_bug_flagged`）。

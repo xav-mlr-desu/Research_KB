@@ -85,7 +85,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 435,
-      "report_count": 695,
+      "report_count": 696,
       "broker_count": 60,
       "latest_year": "2026",
       "top_anchors": [
@@ -213,7 +213,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 211,
-      "report_count": 383,
+      "report_count": 398,
       "broker_count": 53,
       "latest_year": "2026",
       "top_anchors": [
@@ -276,7 +276,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 199,
-      "report_count": 1548,
+      "report_count": 1552,
       "broker_count": 31,
       "latest_year": "2026",
       "top_anchors": [
@@ -528,7 +528,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 61,
-      "report_count": 152,
+      "report_count": 157,
       "broker_count": 14,
       "latest_year": "2026",
       "top_anchors": [
@@ -591,7 +591,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 34,
-      "report_count": 73,
+      "report_count": 74,
       "broker_count": 16,
       "latest_year": "2026",
       "top_anchors": [
@@ -654,7 +654,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 33,
-      "report_count": 80,
+      "report_count": 83,
       "broker_count": 17,
       "latest_year": "2026",
       "top_anchors": [
@@ -780,7 +780,7 @@
       "priority_score": 85.0,
       "dormant_warnings": [],
       "legacy_report_count": 28,
-      "report_count": 62,
+      "report_count": 64,
       "broker_count": 15,
       "latest_year": "2026",
       "top_anchors": [
@@ -908,7 +908,7 @@
       "priority_score": 67.8,
       "dormant_warnings": [],
       "legacy_report_count": 3,
-      "report_count": 204,
+      "report_count": 206,
       "broker_count": 3,
       "latest_year": "2026",
       "top_anchors": [
@@ -950,7 +950,7 @@
       "priority_score": 65.0,
       "dormant_warnings": [],
       "legacy_report_count": 779,
-      "report_count": 1548,
+      "report_count": 1552,
       "broker_count": 90,
       "latest_year": "2026",
       "top_anchors": [
@@ -1139,7 +1139,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 130,
-      "report_count": 235,
+      "report_count": 236,
       "broker_count": 29,
       "latest_year": "2026",
       "top_anchors": [
@@ -1202,7 +1202,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 104,
-      "report_count": 204,
+      "report_count": 206,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -1266,7 +1266,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 81,
-      "report_count": 166,
+      "report_count": 170,
       "broker_count": 23,
       "latest_year": "2026",
       "top_anchors": [
@@ -1581,7 +1581,7 @@
       "priority_score": 47.0,
       "dormant_warnings": [],
       "legacy_report_count": 12,
-      "report_count": 25,
+      "report_count": 27,
       "broker_count": 7,
       "latest_year": "2026",
       "top_anchors": [
@@ -1772,7 +1772,7 @@
         "BANK_DORMANT_NAIVE_CPPI 实证警告：A股尖底暴拉专杀滞后回撤砍仓，仓位控险须改用前瞻结构特征（如个股相关网络谱风险闸口）而非事后净值触发。"
       ],
       "legacy_report_count": 492,
-      "report_count": 641,
+      "report_count": 643,
       "broker_count": 61,
       "latest_year": "2026",
       "top_anchors": [
@@ -1837,7 +1837,7 @@
         "BANK_DORMANT_AH_SW 实证警告：港股通双边~25bp+税与汇率摩擦吞噬溢价切换收益，港股/AH策略必须控制换手阈值与单边留存。"
       ],
       "legacy_report_count": 184,
-      "report_count": 233,
+      "report_count": 234,
       "broker_count": 43,
       "latest_year": "2026",
       "top_anchors": [
@@ -1900,7 +1900,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 130,
-      "report_count": 193,
+      "report_count": 202,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -1963,7 +1963,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 49,
-      "report_count": 68,
+      "report_count": 71,
       "broker_count": 20,
       "latest_year": "2026",
       "top_anchors": [
@@ -2026,7 +2026,7 @@
       "priority_score": 52.0,
       "dormant_warnings": [],
       "legacy_report_count": 20,
-      "report_count": 40,
+      "report_count": 47,
       "broker_count": 9,
       "latest_year": "2025",
       "top_anchors": [
