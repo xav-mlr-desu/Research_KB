@@ -908,7 +908,7 @@
       "priority_score": 67.8,
       "dormant_warnings": [],
       "legacy_report_count": 3,
-      "report_count": 203,
+      "report_count": 204,
       "broker_count": 3,
       "latest_year": "2026",
       "top_anchors": [
@@ -1202,7 +1202,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 104,
-      "report_count": 203,
+      "report_count": 204,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -1266,7 +1266,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 81,
-      "report_count": 164,
+      "report_count": 166,
       "broker_count": 23,
       "latest_year": "2026",
       "top_anchors": [
@@ -1392,7 +1392,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 60,
-      "report_count": 83,
+      "report_count": 86,
       "broker_count": 17,
       "latest_year": "2026",
       "top_anchors": [
@@ -1581,7 +1581,7 @@
       "priority_score": 47.0,
       "dormant_warnings": [],
       "legacy_report_count": 12,
-      "report_count": 24,
+      "report_count": 25,
       "broker_count": 7,
       "latest_year": "2026",
       "top_anchors": [
@@ -1772,7 +1772,7 @@
         "BANK_DORMANT_NAIVE_CPPI 实证警告：A股尖底暴拉专杀滞后回撤砍仓，仓位控险须改用前瞻结构特征（如个股相关网络谱风险闸口）而非事后净值触发。"
       ],
       "legacy_report_count": 492,
-      "report_count": 640,
+      "report_count": 641,
       "broker_count": 61,
       "latest_year": "2026",
       "top_anchors": [
@@ -1900,7 +1900,7 @@
       "priority_score": 53.0,
       "dormant_warnings": [],
       "legacy_report_count": 130,
-      "report_count": 190,
+      "report_count": 193,
       "broker_count": 26,
       "latest_year": "2026",
       "top_anchors": [
@@ -2026,7 +2026,7 @@
       "priority_score": 52.0,
       "dormant_warnings": [],
       "legacy_report_count": 20,
-      "report_count": 37,
+      "report_count": 40,
       "broker_count": 9,
       "latest_year": "2025",
       "top_anchors": [
