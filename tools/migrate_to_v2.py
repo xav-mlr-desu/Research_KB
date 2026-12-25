@@ -1865,11 +1865,15 @@ def run_migration() -> None:
         })
     print(f"  Normalized curated_digest factor cards: {len(curated_factors)}")
 
-    # 3B: Broker-extracted 2,404 cards
+    # 3B: Broker-extracted cards (drop superseded DSL duplicates already upgraded to Tier-1 curated_digest)
     broker_factors: list[dict[str, Any]] = []
+    purged_superseded_dsl = 0
     for fc in bf_rows:
         rid = str(fc["report_id"])
         is_overlap = rid in effective_overlaps
+        if is_overlap and bool(fc.get("is_dsl")):
+            purged_superseded_dsl += 1
+            continue
         doc_id = effective_overlaps[rid] if is_overlap else f"rpt_{rid}"
         rep = reports_by_id.get(doc_id)
         if rep is None:
@@ -1914,7 +1918,11 @@ def run_migration() -> None:
             "extraction_method": str(fc.get("extraction_method") or "curated_table"),
             "legacy_report_id": rid,
         })
-    print(f"  Normalized broker_extracted factor cards: {len(broker_factors)} (superseded={sum(1 for f in broker_factors if f['superseded_by_curated'])})")
+    print(
+        f"  Normalized broker_extracted factor cards: {len(broker_factors)} "
+        f"(superseded={sum(1 for f in broker_factors if f['superseded_by_curated'])}, "
+        f"purged_superseded_dsl={purged_superseded_dsl})"
+    )
 
     # 3C: Factor Calendar 913 audited cards (skip 2 NON_FACTOR_DIVIDER)
     calendar_factors: list[dict[str, Any]] = []

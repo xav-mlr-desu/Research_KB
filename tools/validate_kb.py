@@ -221,6 +221,36 @@ def main() -> int:
             if len(errors) > 50:
                 break
 
+    # 4B. Validate catalog/factor_desk_overrides.jsonl if present
+    overrides_path = cat / "factor_desk_overrides.jsonl"
+    override_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    if overrides_path.is_file():
+        for idx, ln in enumerate(overrides_path.read_text(encoding="utf-8").splitlines(), 1):
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            try:
+                ov = json.loads(s)
+            except Exception as exc:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: JSON error: {exc}")
+                continue
+            fid = str(ov.get("factor_id") or "").strip()
+            desk = str(ov.get("desk") or "").strip()
+            emp = str(ov.get("empirical_status") or "").strip()
+            metrics = ov.get("metrics")
+            if not fid or fid not in seen_fids:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: unknown factor_id={fid!r}")
+            if not desk:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: empty desk")
+            if emp not in EMPIRICAL_STATUS:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: invalid empirical_status={emp!r}")
+            if not isinstance(metrics, dict) or not metrics:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: empty/non-dict metrics for {(fid, desk)}")
+            key = (fid, desk)
+            if key in override_by_key:
+                errors.append(f"factor_desk_overrides.jsonl:{idx}: duplicate key {key}")
+            override_by_key[key] = ov
+
     # 5. Validate SQLite integrity, counts, and CJK FTS5
     db_path = cat / "kb.sqlite"
     if not db_path.is_file():
@@ -289,6 +319,33 @@ def main() -> int:
                 errors.append(
                     f"factor_desk_status falsely attributes {false_ashare_src} curated_digest cards to source_project='ashare_lft' without Ashare_LFT metrics"
                 )
+            # Verify every explicit desk override matches SQLite factor_desk_status
+            if override_by_key:
+                fds_map = {
+                    (str(r[0]), str(r[1])): (str(r[2]), str(r[3]))
+                    for r in conn.execute(
+                        "SELECT factor_id, desk, empirical_status, source_project FROM factor_desk_status"
+                    ).fetchall()
+                }
+                for key, ov in override_by_key.items():
+                    exp = (str(ov.get("empirical_status") or ""), str(ov.get("source_project") or ""))
+                    got = fds_map.get(key)
+                    if got != exp:
+                        errors.append(
+                            f"factor_desk_status mismatch for override {key}: sqlite={got!r} != override={exp!r}"
+                        )
+            # Verify non-cn_equity desks have no undeclared blocked_data / local_falsified leakage
+            for iso_desk in ("futures_commodity", "futures_index", "futures_treasury", "hft_maker"):
+                for fid, st in conn.execute(
+                    "SELECT factor_id, empirical_status FROM factor_desk_status "
+                    "WHERE desk = ? AND empirical_status IN ('blocked_data', 'local_falsified')",
+                    (iso_desk,),
+                ).fetchall():
+                    ov = override_by_key.get((str(fid), iso_desk))
+                    if not ov or str(ov.get("empirical_status")) != str(st):
+                        errors.append(
+                            f"cross-desk contamination: desk={iso_desk} factor={fid} has undeclared status={st}"
+                        )
         finally:
             conn.close()
 

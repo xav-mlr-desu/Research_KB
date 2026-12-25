@@ -82,6 +82,8 @@ def print_summary(s: dict) -> None:
         "factors_by_empirical_status",
     ):
         print(f"  {k}: {s[k]}")
+    if "factors_by_desk_status" in s:
+        print(f"  factors_by_desk_status: {s['factors_by_desk_status']}")
 
 
 def main() -> int:
