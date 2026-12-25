@@ -511,3 +511,13 @@
   - `arxiv_2610_28071`：无模型 Bachelier 跨期去相关性指标 `s_CS^2/(2*s_1^2)` 与曲线斜率协同监控月差拥挤度。
 - **`Ashare_LFT`（协方差 / 相关扩散 / 尾险风控）**：
   - `arxiv_2509_13923`（按真实峰度 `γ` 调整 Holdout 测试集比例，避免高厚尾市场误用默认 10% 切分）+ `arxiv_2612_04096`（固定长期因子相关阵 + OU 因子条件方差 FCL 动态更新，避开高维相关系数过拟合）+ `arxiv_2612_01061`（滚动四阶矩首选单参数椭圆收缩基准而非短块 MoM）。
+
+### 3.6 Wave G19 顶级买方量化与 BIS 实证论文靶向增补（2026-12-25）
+> 来源：Global Research Hub（`global-research-hub.mikkozhu592122.chatgpt.site`）3,116 篇公开目录中精选去重、开放直连且经全文/图表核验的 **22 份 PDF**（跳过 ~90% 定性宏观快评与年度展望；NBER/MS/Man 因订阅墙/WAF 跳过未绕过）。`buy_side_quant` Tier-1 由 12 篇翻倍至 **26 篇**，`asset_allocation_fof` 18→**24 篇**，`timing_regime` 63→**73 篇**，`portfolio_risk` 56→**59 篇**；新增 **60 张**卡片（含 **13 张**可执行 DSL）。
+- **`Futures`（国债期货 / 商品 CTA / 跨资产宏观状态）**：
+  - **国债与利率曲线**：`aqr_ilmanen_2025_yield_curves_mean_rev`（10Y-3M 斜率与均值回归利率预期）、`aqr_ilmanen_2025_treasury_yields_survey`（调查数据拆解期限溢价 vs 预期实际短端利率）、`bis_2026_rmb_bond_foreign_part`（人民币债市境外参与结构与 CGB–UST 周度相关性转负）、`bis_wp1404_dollar_funding_term`（美元融资 CIP 期限结构与极端 Repo 倒挂）；
+  - **商品 CTA / 黄金 / 原油 / 宏观冲击**：`aqr_2025_hold_the_dip`（196 网格证伪逢低买入 vs 熊市 SG Trend 凸性）、`aqr_2026_inflation_redux`（通胀回归下风险均衡商品+多元趋势组合与 Exhibit 11 鲁棒权重）、`cfm_2021_inflationary_regimes_assets`（7Y 滚动 CPI 水平/加速度四象限资产表现）、`bis_wp1401_china_shocks_inflation`（中国需求冲击驱动全球大宗与运价的 SVAR/LP 证据）、`bis_wp1380_gold_geopolitics_fin`（低 FCI/信用利差状态下黄金对地缘冲击的非线性响应）、`bis_wp1389_oil_discoveries_news`（大型油田发现新闻冲击与汇率制度通胀传导）；
+  - **尾部与另类分散**：`aqr_ilmanen_2025_diversifying_alts`（EMN+Macro 低相关与私募后视镜警示）、`bis_wp1398_monetary_tail_events`（双隐变量学习下的尾部通胀非线性放大）、`bis_wp1406_fx_tariff_liberation`（解放日外汇高频成交与关税冲击拆解）。
+- **`Ashare_LFT`（因子择时 / 组合构建 / 集中度 / 周期切换）**：
+  - **因子预测与组合设计**：`twosigma_2019_forecasting_factor_returns`（5 个正溢价宏观因子与截面均值收缩预测）、`dfa_multiple_premiums_comb_vs_integ`（多因子整合 vs 混合的抵消倾斜与换手优势）、`dfa_weighting_systematic_equity`（非价格赋权隐含微盘暴露与 FF5 α 坍缩警示）、`deshaw_2026_concentration_game`（高集中度对主动 breadth 与风险贡献的压缩效应）；
+  - **状态识别与跨市场配置**：`duke_harvey_2026_regimes`（7 变量欧氏距离非参数状态择时，视觉核验 CMA 失效与铜-货币政策相关）、`verdad_countercyclical_allocation`（HY 利差+利率曲线周期切换与 200DMA 趋势叠加防回撤）、`gpif_2026_term_spread_erp`（MODWT 小波分解期限利差预测 ERP 及 QE 后失效检验）、`gpif_2025_macro_news_returns_risk`（因果极差标准化宏观惊喜与协方差分解）、`gpif_2021_alt_asset_replication`（低 EV/EBITDA 公募资产复制 PE 与 Okunev-White 去平滑）。
