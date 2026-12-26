@@ -57,6 +57,56 @@ DESK_ALIASES: dict[str, str] = {
     "options": "options",
 }
 
+DOSSIER_ALIASES: dict[str, str] = {
+    "treasury": "futures_treasury",
+    "treasury_futures": "futures_treasury",
+    "bond_futures": "futures_treasury",
+    "cgb_futures": "futures_treasury",
+    "rates": "futures_treasury",
+    "ts": "futures_treasury",
+    "tf": "futures_treasury",
+    "tl": "futures_treasury",
+    "index_futures": "futures_index",
+    "idx_futures": "futures_index",
+    "if": "futures_index",
+    "ih": "futures_index",
+    "ic": "futures_index",
+    "im": "futures_index",
+    "commodity": "futures_commodity",
+    "commodities": "futures_commodity",
+    "cta": "futures_commodity",
+    "futures": "futures_commodity",
+    "ashare": "equity",
+    "a_share": "equity",
+    "cn_equity": "equity",
+    "stock": "equity",
+    "stocks": "equity",
+    "etf": "etf_lof",
+    "lof": "etf_lof",
+    "qdii": "etf_lof",
+    "cbond": "convertible_bond",
+    "cb": "convertible_bond",
+    "convertible": "convertible_bond",
+    "options_eq": "options_equity",
+    "equity_options": "options_equity",
+    "index_options": "options_equity",
+    "etf_options": "options_equity",
+    "options": "options_equity",
+    "options_comm": "options_commodity",
+    "commodity_options": "options_commodity",
+    "futures_options": "options_commodity",
+}
+
+
+def normalize_dossier_key(asset_or_dossier_id: str | None) -> str:
+    """Normalize an asset_id, dossier_id, or common alias to canonical asset_id."""
+    raw = str(asset_or_dossier_id or "").strip().lower()
+    if not raw:
+        return ""
+    if raw.startswith("dossier_"):
+        raw = raw[len("dossier_"):]
+    return DOSSIER_ALIASES.get(raw, raw)
+
 EMPIRICAL_RANK_SQL = (
     "CASE {col} "
     "  WHEN 'local_oos_verified_strong' THEN 0 "
@@ -78,18 +128,44 @@ def normalize_desk(desk: str | None) -> str | None:
     return DESK_ALIASES.get(key, key)
 
 
+_FTS_SAFE_ASCII_RE = re.compile(r"^[A-Za-z0-9_]+$")
+_FTS_BOOL_OPS = {"AND", "OR", "NOT"}
+
+
 def build_fts_query(raw_query: str) -> str:
     """Convert natural CJK/English search text into safe SQLite FTS5 phrase queries."""
     cleaned = str(raw_query or "").replace('"', " ").replace("'", " ").strip()
     if not cleaned:
         return ""
 
-    def _repl(match: re.Match[str]) -> str:
-        chars = " ".join(list(match.group(0)))
-        return f'"{chars}"'
+    out_tokens: list[str] = []
+    for tok in cleaned.split():
+        if tok in _FTS_BOOL_OPS:
+            # Avoid leading/consecutive boolean operators that trigger FTS5 syntax errors
+            if out_tokens and out_tokens[-1] not in _FTS_BOOL_OPS:
+                out_tokens.append(tok)
+            continue
+        if CJK_RUN_RE.search(tok):
+            def _repl(match: re.Match[str]) -> str:
+                chars = " ".join(list(match.group(0)))
+                return f' "{chars}" '
 
-    # Keep boolean OR/AND/NOT intact while quoting CJK runs
-    return CJK_RUN_RE.sub(_repl, cleaned).strip()
+            # Strip stray non-word punctuation outside CJK runs so FTS5 never chokes
+            sanitized = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9_\s]", " ", tok)
+            piece = " ".join(CJK_RUN_RE.sub(_repl, sanitized).split())
+            if piece:
+                out_tokens.append(piece)
+        elif _FTS_SAFE_ASCII_RE.match(tok):
+            out_tokens.append(tok)
+        else:
+            # Quote hyphenated / symbolic tokens like '30Y-10Y', 'T+0', '±20%'
+            inner = re.sub(r"[^A-Za-z0-9_]+", " ", tok).strip()
+            if inner:
+                out_tokens.append(f'"{inner}"')
+
+    while out_tokens and out_tokens[-1] in _FTS_BOOL_OPS:
+        out_tokens.pop()
+    return " ".join(out_tokens).strip()
 
 
 def _json_array_like(val: str) -> str:
@@ -161,6 +237,7 @@ class ResearchKB:
             "factors_fingerprint": meta.get("factors_fingerprint", ""),
             "desk_status_fingerprint": meta.get("desk_status_fingerprint", ""),
             "archetypes_fingerprint": meta.get("archetypes_fingerprint", ""),
+            "dossiers_fingerprint": meta.get("dossiers_fingerprint", ""),
             "git_commit": meta.get("git_commit", "unknown"),
             "built_at": meta.get("built_at", ""),
             "reports_count": _safe_int(meta.get("reports_count")),
@@ -171,6 +248,7 @@ class ResearchKB:
             "aliases_count": _safe_int(meta.get("aliases_count")),
             "archetypes_count": _safe_int(meta.get("archetypes_count")),
             "syntheses_count": _safe_int(meta.get("syntheses_count")),
+            "dossiers_count": _safe_int(meta.get("dossiers_count")),
         }
 
     def summary(self) -> dict[str, Any]:
@@ -206,6 +284,24 @@ class ResearchKB:
             ).fetchall():
                 desk_counts.setdefault(str(desk), {})[str(status)] = int(cnt)
             out["factors_by_desk_status"] = desk_counts
+        if self._has_object("asset_dossiers"):
+            dossiers = self.list_asset_dossiers(status=None)
+            out["dossiers_count"] = len(dossiers)
+            out["asset_dossiers"] = [
+                {
+                    "dossier_id": d["dossier_id"],
+                    "asset_id": d["asset_id"],
+                    "title_zh": d["title_zh"],
+                    "status": d["status"],
+                    "n_traps": d["n_traps"],
+                    "n_checklist_items": d["n_checklist_items"],
+                    "n_blockers": d["n_blockers"],
+                    "n_data_live": d["n_data_live"],
+                    "n_data_partial": d["n_data_partial"],
+                    "n_data_missing_critical": d["n_data_missing_critical"],
+                }
+                for d in dossiers
+            ]
         return out
 
     def resolve_doc_id(self, doc_or_alias_id: str) -> str | None:
@@ -743,3 +839,310 @@ class ResearchKB:
         if not p.is_file():
             return None
         return json.loads(p.read_text(encoding="utf-8"))
+
+    # ------------------------------------------------------------------
+    # First-class Asset Dossiers & Pre-Design Mandatory Gate API
+    # ------------------------------------------------------------------
+    def _read_dossier_markdown(self, rel_path: str) -> str:
+        if not rel_path:
+            return ""
+        p = self.kb_root / rel_path
+        if p.is_file():
+            return p.read_text(encoding="utf-8")
+        return ""
+
+    def list_asset_dossiers(
+        self,
+        *,
+        asset: str | None = None,
+        desk: str | None = None,
+        status: str | None = "active",
+        include_payload: bool = False,
+    ) -> list[dict[str, Any]]:
+        """List structured Asset Dossiers with summary contract/checklist metrics."""
+        if not self._has_object("asset_dossiers"):
+            return []
+        where: list[str] = []
+        params: list[Any] = []
+        if status:
+            where.append("status = ?")
+            params.append(status)
+        if asset:
+            norm_asset = normalize_dossier_key(asset)
+            where.append("(asset_id = ? OR dossier_id = ?)")
+            params.extend([norm_asset, str(asset).strip()])
+        if desk:
+            norm_desk = normalize_desk(desk) or str(desk).strip()
+            where.append("target_desks LIKE ?")
+            params.append(_json_array_like(norm_desk))
+        clause = f"WHERE {' AND '.join(where)}" if where else ""
+        sql = (
+            "SELECT dossier_id, asset_id, title_zh, title_en, status, version, "
+            "last_verified_date, market_region, exchanges, instruments, target_desks, "
+            "sub_sectors, summary, dossier_rel_path, n_traps, n_data_fields, "
+            "n_data_live, n_data_partial, n_data_missing_critical, n_checklist_items, "
+            "n_blockers, json_payload "
+            f"FROM asset_dossiers {clause} ORDER BY asset_id ASC"
+        )
+        out: list[dict[str, Any]] = []
+        for r in self._conn.execute(sql, params).fetchall():
+            rec: dict[str, Any] = {
+                "dossier_id": str(r[0]),
+                "asset_id": str(r[1]),
+                "title_zh": str(r[2]),
+                "title_en": str(r[3]),
+                "status": str(r[4]),
+                "version": str(r[5]),
+                "last_verified_date": str(r[6]),
+                "market_region": str(r[7]),
+                "exchanges": json.loads(r[8] or "[]"),
+                "instruments": json.loads(r[9] or "[]"),
+                "target_desks": json.loads(r[10] or "[]"),
+                "sub_sectors": json.loads(r[11] or "[]"),
+                "summary": str(r[12]),
+                "dossier_rel_path": str(r[13]),
+                "n_traps": int(r[14]),
+                "n_data_fields": int(r[15]),
+                "n_data_live": int(r[16]),
+                "n_data_partial": int(r[17]),
+                "n_data_missing_critical": int(r[18]),
+                "n_checklist_items": int(r[19]),
+                "n_blockers": int(r[20]),
+            }
+            if include_payload:
+                rec["payload"] = json.loads(r[21])
+            out.append(rec)
+        return out
+
+    def get_asset_dossier(
+        self,
+        asset_or_dossier_id: str,
+        *,
+        include_markdown: bool = True,
+    ) -> dict[str, Any] | None:
+        """Fetch one full Asset Dossier by asset_id, dossier_id, or common alias."""
+        if not self._has_object("asset_dossiers"):
+            return None
+        raw = str(asset_or_dossier_id or "").strip()
+        if not raw:
+            return None
+        norm = normalize_dossier_key(raw)
+        row = self._conn.execute(
+            "SELECT json_payload, dossier_rel_path FROM asset_dossiers "
+            "WHERE asset_id = ? OR dossier_id = ? OR dossier_id = ?",
+            (norm, raw, f"dossier_{norm}"),
+        ).fetchone()
+        if not row:
+            return None
+        rec = json.loads(row[0])
+        if include_markdown:
+            rec["markdown"] = self._read_dossier_markdown(str(row[1] or ""))
+        return rec
+
+    def search_asset_dossiers(
+        self,
+        q: str,
+        *,
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """Full-text CJK/English FTS5 search over asset dossiers (mechanics, traps, checklists)."""
+        if not self._has_object("asset_dossiers") or not self._has_object("asset_dossiers_fts"):
+            return []
+        fts_q = build_fts_query(q)
+        if not fts_q:
+            return self.list_asset_dossiers()
+        limit_sql = " LIMIT ?" if (limit is not None and int(limit) > 0) else ""
+        params: list[Any] = [fts_q]
+        if limit_sql:
+            params.append(int(limit))
+        sql = (
+            "SELECT d.dossier_id, d.asset_id, d.title_zh, d.title_en, d.status, d.version, "
+            "d.last_verified_date, d.exchanges, d.instruments, d.target_desks, d.sub_sectors, "
+            "d.summary, d.dossier_rel_path, d.n_traps, d.n_checklist_items, d.n_blockers, "
+            "d.n_data_live, d.n_data_partial, d.n_data_missing_critical, "
+            "bm25(asset_dossiers_fts) AS rank "
+            "FROM asset_dossiers_fts JOIN asset_dossiers d ON d.dossier_id = asset_dossiers_fts.dossier_id "
+            "WHERE asset_dossiers_fts MATCH ? "
+            f"ORDER BY rank ASC, d.asset_id ASC{limit_sql}"
+        )
+        out: list[dict[str, Any]] = []
+        for r in self._conn.execute(sql, params).fetchall():
+            out.append({
+                "dossier_id": str(r[0]),
+                "asset_id": str(r[1]),
+                "title_zh": str(r[2]),
+                "title_en": str(r[3]),
+                "status": str(r[4]),
+                "version": str(r[5]),
+                "last_verified_date": str(r[6]),
+                "exchanges": json.loads(r[7] or "[]"),
+                "instruments": json.loads(r[8] or "[]"),
+                "target_desks": json.loads(r[9] or "[]"),
+                "sub_sectors": json.loads(r[10] or "[]"),
+                "summary": str(r[11]),
+                "dossier_rel_path": str(r[12]),
+                "n_traps": int(r[13]),
+                "n_checklist_items": int(r[14]),
+                "n_blockers": int(r[15]),
+                "n_data_live": int(r[16]),
+                "n_data_partial": int(r[17]),
+                "n_data_missing_critical": int(r[18]),
+                "_score": round(-float(r[19]), 4),
+            })
+        return out
+
+    def check_design_checklist(
+        self,
+        asset_or_dossier_id: str,
+        *,
+        addressed_check_ids: Iterable[str] | None = None,
+        available_data_fields: Iterable[str] | None = None,
+        use_local_data_status: bool = True,
+        strict: bool = True,
+    ) -> dict[str, Any]:
+        """Run the Pre-Design Mandatory Gate against an asset's checklist & Mandatory Data Contract.
+
+        Args:
+            asset_or_dossier_id: Asset ID, dossier ID, or alias (e.g. ``"futures_treasury"``).
+            addressed_check_ids: Check IDs explicitly verified & documented in the design spec.
+            available_data_fields: Field IDs confirmed available to the strategy (supplements local
+                ``live`` fields when ``use_local_data_status=True``; acts as the complete set when
+                ``use_local_data_status=False``).
+            use_local_data_status: When True, fields marked ``local_status == "live"`` in the
+                dossier automatically count as satisfied, ``partial`` raises a warning, and
+                ``missing_critical`` blocks unless explicitly supplied in ``available_data_fields``.
+            strict: When True (default), both ``blocker`` and ``critical`` checklist items must be
+                addressed to pass; when False, only ``blocker`` items block passing.
+        """
+        dossier = self.get_asset_dossier(asset_or_dossier_id, include_markdown=False)
+        if dossier is None:
+            raise KeyError(f"Asset dossier not found for {asset_or_dossier_id!r}")
+
+        checklist = list(dossier.get("design_checklist") or [])
+        data_contract = list(dossier.get("mandatory_data_contract") or [])
+
+        addressed = {str(x).strip() for x in (addressed_check_ids or ()) if str(x).strip()}
+        supplied_fields = {str(x).strip() for x in (available_data_fields or ()) if str(x).strip()}
+
+        valid_check_ids = {str(c["check_id"]) for c in checklist}
+        valid_field_ids = {str(f["field_id"]) for f in data_contract}
+
+        unknown_check_ids = sorted(addressed - valid_check_ids)
+        unknown_data_fields = sorted(supplied_fields - valid_field_ids)
+
+        missing_blockers: list[dict[str, Any]] = []
+        missing_criticals: list[dict[str, Any]] = []
+        missing_warnings: list[dict[str, Any]] = []
+        satisfied_checks: list[str] = []
+
+        for item in checklist:
+            cid = str(item["check_id"])
+            sev = str(item["severity"])
+            if cid in addressed:
+                satisfied_checks.append(cid)
+            elif sev == "blocker":
+                missing_blockers.append(item)
+            elif sev == "critical":
+                missing_criticals.append(item)
+            else:
+                missing_warnings.append(item)
+
+        unmet_mandatory_data: list[dict[str, Any]] = []
+        partial_data_warnings: list[dict[str, Any]] = []
+        satisfied_data_fields: list[str] = []
+
+        for f in data_contract:
+            fid = str(f["field_id"])
+            imp = str(f.get("importance") or "mandatory")
+            lstat = str(f.get("local_status") or "missing_critical")
+
+            if fid in supplied_fields:
+                satisfied_data_fields.append(fid)
+                continue
+
+            if not use_local_data_status:
+                if imp == "mandatory":
+                    unmet_mandatory_data.append(f)
+                else:
+                    partial_data_warnings.append(f)
+                continue
+
+            if lstat == "live":
+                satisfied_data_fields.append(fid)
+            elif lstat == "partial":
+                satisfied_data_fields.append(fid)
+                partial_data_warnings.append(f)
+            elif lstat == "missing_critical":
+                if imp == "mandatory":
+                    unmet_mandatory_data.append(f)
+                else:
+                    partial_data_warnings.append(f)
+            else:
+                # missing_optional
+                if imp == "mandatory":
+                    unmet_mandatory_data.append(f)
+
+        blocking_reasons: list[str] = []
+        if unknown_check_ids:
+            blocking_reasons.append(f"Unknown check_id(s): {unknown_check_ids}")
+        if unknown_data_fields:
+            blocking_reasons.append(f"Unknown data field_id(s): {unknown_data_fields}")
+        if missing_blockers:
+            blocking_reasons.append(
+                f"{len(missing_blockers)} unaddressed blocker check(s): {[c['check_id'] for c in missing_blockers]}"
+            )
+        if strict and missing_criticals:
+            blocking_reasons.append(
+                f"{len(missing_criticals)} unaddressed critical check(s) (strict=True): {[c['check_id'] for c in missing_criticals]}"
+            )
+        if unmet_mandatory_data:
+            blocking_reasons.append(
+                f"{len(unmet_mandatory_data)} unmet mandatory data field(s): {[f['field_id'] for f in unmet_mandatory_data]}"
+            )
+
+        passed = not blocking_reasons
+        has_warnings = bool(
+            missing_warnings
+            or partial_data_warnings
+            or (not strict and missing_criticals)
+        )
+        if not passed:
+            verdict = "BLOCKED"
+        elif has_warnings:
+            verdict = "PASS_WITH_WARNINGS"
+        else:
+            verdict = "PASS"
+
+        return {
+            "dossier_id": dossier["dossier_id"],
+            "asset_id": dossier["asset_id"],
+            "title_zh": dossier["title_zh"],
+            "version": dossier["version"],
+            "last_verified_date": dossier["last_verified_date"],
+            "strict": strict,
+            "use_local_data_status": use_local_data_status,
+            "passed": passed,
+            "gate_verdict": verdict,
+            "blocking_reasons": blocking_reasons,
+            "summary_counts": {
+                "total_checks": len(checklist),
+                "addressed_checks": len(satisfied_checks),
+                "missing_blockers": len(missing_blockers),
+                "missing_criticals": len(missing_criticals),
+                "missing_warnings": len(missing_warnings),
+                "total_data_fields": len(data_contract),
+                "satisfied_data_fields": len(satisfied_data_fields),
+                "unmet_mandatory_data": len(unmet_mandatory_data),
+                "partial_data_warnings": len(partial_data_warnings),
+            },
+            "unknown_check_ids": unknown_check_ids,
+            "unknown_data_fields": unknown_data_fields,
+            "satisfied_checks": sorted(satisfied_checks),
+            "missing_blocker_checks": missing_blockers,
+            "missing_critical_checks": missing_criticals,
+            "missing_warning_checks": missing_warnings,
+            "satisfied_data_fields": sorted(satisfied_data_fields),
+            "unmet_mandatory_data_fields": unmet_mandatory_data,
+            "partial_data_warnings": partial_data_warnings,
+            "regime_guardrails": dossier.get("regime_guardrails") or [],
+        }

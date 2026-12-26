@@ -45,6 +45,8 @@ from schema import (  # noqa: E402
     SCHEMA_VERSION,
     SOURCE_TYPES,
     STRATEGY_TRACKS,
+    parse_dossier_markdown,
+    validate_dossier_record,
 )
 from kb_client import ResearchKB  # noqa: E402
 
@@ -251,6 +253,39 @@ def main() -> int:
                 errors.append(f"factor_desk_overrides.jsonl:{idx}: duplicate key {key}")
             override_by_key[key] = ov
 
+    # 4C. Validate structured Asset Dossiers under asset_dossiers/*.md
+    dossiers_dir = KB_ROOT / "asset_dossiers"
+    dossiers_by_id: dict[str, dict[str, Any]] = {}
+    dossiers_by_asset: dict[str, str] = {}
+    if dossiers_dir.is_dir():
+        for d_path in sorted(dossiers_dir.glob("*.md")):
+            raw = d_path.read_text(encoding="utf-8")
+            if SECRET_RE.search(raw):
+                errors.append(f"secret hygiene failure in {d_path}")
+            try:
+                fm, body = parse_dossier_markdown(d_path)
+            except Exception as exc:
+                errors.append(f"{d_path}: dossier parse error: {exc}")
+                continue
+            actual_rel = str(d_path.relative_to(KB_ROOT))
+            d_errs = validate_dossier_record(
+                fm,
+                body,
+                actual_rel_path=actual_rel,
+                valid_report_ids=seen_doc_ids,
+            )
+            errors.extend(d_errs)
+            did = str(fm.get("dossier_id") or "")
+            aid = str(fm.get("asset_id") or "")
+            if did in dossiers_by_id:
+                errors.append(f"duplicate dossier_id: {did}")
+            if aid in dossiers_by_asset:
+                errors.append(f"duplicate dossier asset_id: {aid}")
+            if did:
+                dossiers_by_id[did] = fm
+            if aid:
+                dossiers_by_asset[aid] = did
+
     # 5. Validate SQLite integrity, counts, and CJK FTS5
     db_path = cat / "kb.sqlite"
     if not db_path.is_file():
@@ -268,6 +303,16 @@ def main() -> int:
             if n_fac != len(unified_factors):
                 errors.append(f"SQLite factors count {n_fac} != JSONL {len(unified_factors)}")
             meta = {r[0]: r[1] for r in conn.execute("SELECT key, value FROM meta").fetchall()}
+            if dossiers_by_id:
+                n_dos = conn.execute("SELECT COUNT(*) FROM asset_dossiers").fetchone()[0]
+                if n_dos != len(dossiers_by_id):
+                    errors.append(f"SQLite asset_dossiers count {n_dos} != files {len(dossiers_by_id)}")
+                if str(meta.get("dossiers_count") or "") != str(len(dossiers_by_id)):
+                    errors.append(
+                        f"SQLite meta.dossiers_count={meta.get('dossiers_count')!r} != {len(dossiers_by_id)}"
+                    )
+                if not str(meta.get("dossiers_fingerprint") or ""):
+                    errors.append("SQLite meta missing dossiers_fingerprint")
             if meta.get("api_version") != "2.1":
                 errors.append(f"SQLite meta.api_version={meta.get('api_version')!r} != '2.1'")
             if not str(meta.get("catalog_revision") or "").startswith("kb2-"):
@@ -381,6 +426,39 @@ def main() -> int:
             )
             if not delta.get("has_updates") or not delta.get("revision_changed") or not delta.get("new_factor_ids"):
                 errors.append("diff_since() smoke check failed to detect revision change & delta factors")
+            # Asset Dossier & Pre-Design Gate smoke checks
+            if dossiers_by_id:
+                listed_dos = kb.list_asset_dossiers(status=None)
+                if len(listed_dos) != len(dossiers_by_id):
+                    errors.append(
+                        f"list_asset_dossiers() returned {len(listed_dos)} != {len(dossiers_by_id)}"
+                    )
+                for aid, fm in dossiers_by_asset.items():
+                    got = kb.get_asset_dossier(aid, include_markdown=True)
+                    if not got or not got.get("markdown"):
+                        errors.append(f"get_asset_dossier({aid!r}) failed or returned empty markdown")
+                        continue
+                    gate_empty = kb.check_design_checklist(aid)
+                    if gate_empty["passed"] is not False or gate_empty["gate_verdict"] != "BLOCKED":
+                        errors.append(
+                            f"check_design_checklist({aid!r}) with empty attestation should be BLOCKED, got {gate_empty['gate_verdict']!r}"
+                        )
+                    all_cids = [c["check_id"] for c in got["design_checklist"]]
+                    all_fids = [f["field_id"] for f in got["mandatory_data_contract"]]
+                    gate_full = kb.check_design_checklist(
+                        aid,
+                        addressed_check_ids=all_cids,
+                        available_data_fields=all_fids,
+                        use_local_data_status=False,
+                        strict=True,
+                    )
+                    if gate_full["passed"] is not True or gate_full["gate_verdict"] != "PASS":
+                        errors.append(
+                            f"check_design_checklist({aid!r}) with full attestation should PASS, got {gate_full['gate_verdict']!r} ({gate_full['blocking_reasons']})"
+                        )
+                for dkw in ("久期", "基差", "展期", "涨跌停"):
+                    if not kb.search_asset_dossiers(dkw, limit=3):
+                        errors.append(f"asset_dossiers_fts smoke query returned 0 results for {dkw!r}")
 
     # 6. Secret hygiene on small JSON/JSONL files in catalog/
     for p in cat.glob("*.json*"):
@@ -405,6 +483,7 @@ def main() -> int:
         f"digests={len(digests_by_id)}, "
         f"reports_unified={len(unified_reports)}, "
         f"factors_unified={len(unified_factors)}, "
+        f"asset_dossiers={len(dossiers_by_id)}, "
         f"sqlite=OK, fts5_cjk=OK, secrets=CLEAN"
     )
     return 0

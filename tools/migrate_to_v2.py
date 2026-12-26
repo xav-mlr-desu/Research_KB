@@ -47,11 +47,13 @@ from schema import (  # noqa: E402
     MIGRATION_DESKS,
     SCHEMA_VERSION,
     normalize_institution,
+    parse_dossier_markdown,
 )
 
 CATALOG_DIR = KB_ROOT / "catalog"
 DIGESTS_DIR = KB_ROOT / "digests"
 SYNTHESES_DIR = KB_ROOT / "syntheses"
+ASSET_DOSSIERS_DIR = KB_ROOT / "asset_dossiers"
 BENCHMARKS_DIR = CATALOG_DIR / "empirical_benchmarks"
 
 ASHARE_REP_DIR = Path("/home/xav/project/Ashare_LFT/engine/research/reports")
@@ -1258,6 +1260,21 @@ def _build_factor_desk_rows(
     return [by_key[k] for k in sorted(by_key.keys())]
 
 
+def _load_asset_dossiers(dossiers_dir: Path = ASSET_DOSSIERS_DIR) -> list[dict[str, Any]]:
+    """Deterministically load all structured asset dossiers under asset_dossiers/*.md."""
+    if not dossiers_dir.is_dir():
+        return []
+    out: list[dict[str, Any]] = []
+    for p in sorted(dossiers_dir.glob("*.md")):
+        fm, body = parse_dossier_markdown(p)
+        rec = dict(fm)
+        rec["dossier_rel_path"] = str(p.relative_to(KB_ROOT))
+        rec["_body_md"] = body
+        out.append(rec)
+    out.sort(key=lambda d: str(d.get("asset_id") or d.get("dossier_id") or ""))
+    return out
+
+
 def build_sqlite(
     reports: list[dict[str, Any]],
     aliases: list[tuple[str, str, str]],
@@ -1265,7 +1282,9 @@ def build_sqlite(
     archetypes: list[dict[str, Any]],
     syntheses: list[dict[str, Any]],
     db_path: Path,
+    asset_dossiers: list[dict[str, Any]] | None = None,
 ) -> None:
+    asset_dossiers = list(asset_dossiers or [])
     tmp_path = db_path.with_suffix(".sqlite.tmp")
     if tmp_path.exists():
         tmp_path.unlink()
@@ -1376,6 +1395,45 @@ def build_sqlite(
                 title TEXT NOT NULL,
                 rel_path TEXT NOT NULL,
                 bytes INTEGER NOT NULL
+            );
+
+            CREATE TABLE asset_dossiers (
+                dossier_id TEXT PRIMARY KEY,
+                asset_id TEXT NOT NULL UNIQUE,
+                title_zh TEXT NOT NULL,
+                title_en TEXT NOT NULL,
+                status TEXT NOT NULL,
+                version TEXT NOT NULL,
+                last_verified_date TEXT NOT NULL,
+                market_region TEXT NOT NULL,
+                exchanges TEXT NOT NULL,
+                instruments TEXT NOT NULL,
+                target_desks TEXT NOT NULL,
+                sub_sectors TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                dossier_rel_path TEXT NOT NULL,
+                n_traps INTEGER NOT NULL,
+                n_data_fields INTEGER NOT NULL,
+                n_data_live INTEGER NOT NULL,
+                n_data_partial INTEGER NOT NULL,
+                n_data_missing_critical INTEGER NOT NULL,
+                n_checklist_items INTEGER NOT NULL,
+                n_blockers INTEGER NOT NULL,
+                json_payload TEXT NOT NULL
+            );
+            CREATE INDEX idx_dossiers_asset ON asset_dossiers(asset_id);
+            CREATE INDEX idx_dossiers_status ON asset_dossiers(status);
+
+            CREATE VIRTUAL TABLE asset_dossiers_fts USING fts5(
+                dossier_id UNINDEXED,
+                asset_id UNINDEXED,
+                title_seg,
+                instruments_seg,
+                summary_seg,
+                traps_seg,
+                checklist_seg,
+                body_seg,
+                tokenize='unicode61'
             );
 
             CREATE TABLE factor_desk_status (
@@ -1587,6 +1645,87 @@ def build_sqlite(
             [(s["synthesis_id"], s["title"], s["rel_path"], s["bytes"]) for s in syntheses],
         )
 
+        # Asset Dossiers + CJK FTS5
+        dossier_rows = []
+        dossier_fts_rows = []
+        dossier_fp_lines: list[str] = []
+        for d in asset_dossiers:
+            body_md = str(d.get("_body_md") or "")
+            payload = {k: v for k, v in d.items() if not k.startswith("_")}
+            mdc = list(payload.get("mandatory_data_contract") or [])
+            checklist = list(payload.get("design_checklist") or [])
+            traps = list(payload.get("historical_traps") or [])
+            n_live = sum(1 for x in mdc if x.get("local_status") == "live")
+            n_partial = sum(1 for x in mdc if x.get("local_status") == "partial")
+            n_miss_crit = sum(1 for x in mdc if x.get("local_status") == "missing_critical")
+            n_blockers = sum(1 for x in checklist if x.get("severity") == "blocker")
+            dossier_rows.append((
+                str(payload["dossier_id"]),
+                str(payload["asset_id"]),
+                str(payload["title_zh"]),
+                str(payload["title_en"]),
+                str(payload["status"]),
+                str(payload["version"]),
+                str(payload["last_verified_date"]),
+                str(payload["market_region"]),
+                json.dumps(payload.get("exchanges") or [], ensure_ascii=False),
+                json.dumps(payload.get("instruments") or [], ensure_ascii=False),
+                json.dumps(payload.get("target_desks") or [], ensure_ascii=False),
+                json.dumps(payload.get("sub_sectors") or [], ensure_ascii=False),
+                str(payload["summary"]),
+                str(payload["dossier_rel_path"]),
+                len(traps),
+                len(mdc),
+                n_live,
+                n_partial,
+                n_miss_crit,
+                len(checklist),
+                n_blockers,
+                json.dumps(payload, ensure_ascii=False),
+            ))
+            traps_blob = " ".join(
+                f"{t.get('title', '')} {t.get('mechanism', '')} {t.get('prevention_rule', '')}"
+                for t in traps
+            )
+            chk_blob = " ".join(
+                f"{c.get('check_id', '')} {c.get('category', '')} {c.get('question', '')}"
+                for c in checklist
+            )
+            dossier_fts_rows.append((
+                str(payload["dossier_id"]),
+                str(payload["asset_id"]),
+                segment_cjk(f"{payload['title_zh']} {payload['title_en']}"),
+                segment_cjk(" ".join(list(payload.get("instruments") or []) + list(payload.get("sub_sectors") or []))),
+                segment_cjk(str(payload["summary"])),
+                segment_cjk(traps_blob),
+                segment_cjk(chk_blob),
+                segment_cjk(body_md),
+            ))
+            dossier_fp_lines.append(
+                json.dumps(
+                    [
+                        str(payload["dossier_id"]),
+                        str(payload["asset_id"]),
+                        str(payload["version"]),
+                        str(payload["last_verified_date"]),
+                        hashlib.sha256(
+                            json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+                        ).hexdigest()[:16],
+                        hashlib.sha256(body_md.encode("utf-8")).hexdigest()[:16],
+                    ],
+                    ensure_ascii=False,
+                )
+            )
+        if dossier_rows:
+            conn.executemany(
+                f"INSERT INTO asset_dossiers VALUES ({','.join('?' * 22)})",
+                dossier_rows,
+            )
+            conn.executemany(
+                "INSERT INTO asset_dossiers_fts VALUES (?,?,?,?,?,?,?,?)",
+                dossier_fts_rows,
+            )
+
         # Per-desk empirical status (isolated across trading desks)
         desk_overrides = _load_desk_overrides()
         desk_rows = _build_factor_desk_rows(factors, desk_overrides)
@@ -1639,7 +1778,13 @@ def build_sqlite(
             )
             for a in archetypes
         ])
-        catalog_rev = f"kb2-{hashlib.sha256(f'{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}'.encode('utf-8')).hexdigest()[:12]}"
+        dossiers_fp = _sha256_lines(dossier_fp_lines)
+        rev_seed = (
+            f"{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}|{dossiers_fp}"
+            if dossier_fp_lines
+            else f"{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}"
+        )
+        catalog_rev = f"kb2-{hashlib.sha256(rev_seed.encode('utf-8')).hexdigest()[:12]}"
         digests_count = sum(1 for r in reports if r.get("curation_tier") == "tier1_chart_verified")
         active_factors_count = sum(1 for f in factors if not f.get("superseded_by_curated"))
         git_commit = _get_git_commit()
@@ -1654,6 +1799,7 @@ def build_sqlite(
             ("factors_fingerprint", factors_fp),
             ("desk_status_fingerprint", desk_fp),
             ("archetypes_fingerprint", arch_fp),
+            ("dossiers_fingerprint", dossiers_fp),
             ("git_commit", git_commit),
             ("built_at", now),
             ("reports_count", str(len(reports))),
@@ -1664,6 +1810,7 @@ def build_sqlite(
             ("aliases_count", str(len(aliases))),
             ("archetypes_count", str(len(archetypes))),
             ("syntheses_count", str(len(syntheses))),
+            ("dossiers_count", str(len(asset_dossiers))),
         ]
         conn.executemany("INSERT INTO meta VALUES (?,?)", meta)
         conn.commit()
@@ -2106,8 +2253,18 @@ def run_migration() -> None:
     print("  Wrote reports_curated.jsonl, reports_unified.jsonl.gz, factors_curated.jsonl, factors_unified.jsonl.gz")
 
     # 6. Build atomic SQLite FTS5 database
+    asset_dossiers = _load_asset_dossiers()
+    print(f"  Loaded asset_dossiers: {len(asset_dossiers)} dossiers")
     db_path = CATALOG_DIR / "kb.sqlite"
-    build_sqlite(unified_reports, aliases, unified_factors, archetypes_v2, syntheses_meta, db_path)
+    build_sqlite(
+        unified_reports,
+        aliases,
+        unified_factors,
+        archetypes_v2,
+        syntheses_meta,
+        db_path,
+        asset_dossiers=asset_dossiers,
+    )
     print(f"  Built SQLite FTS5 index: {db_path} ({db_path.stat().st_size / 1e6:.1f} MB)")
 
     # 7. Clean obsolete v1 catalog files
@@ -2175,8 +2332,19 @@ def rebuild_sqlite_from_catalog() -> None:
         })
     print(f"  Loaded syntheses: {len(syntheses_meta)} files")
 
+    asset_dossiers = _load_asset_dossiers()
+    print(f"  Loaded asset_dossiers: {len(asset_dossiers)} dossiers")
+
     db_path = CATALOG_DIR / "kb.sqlite"
-    build_sqlite(reports, aliases, factors, archetypes, syntheses_meta, db_path)
+    build_sqlite(
+        reports,
+        aliases,
+        factors,
+        archetypes,
+        syntheses_meta,
+        db_path,
+        asset_dossiers=asset_dossiers,
+    )
     print(f"  Built SQLite FTS5 index: {db_path} ({db_path.stat().st_size / 1e6:.1f} MB)")
     print("[migrate_to_v2] REBUILD DONE!")
 

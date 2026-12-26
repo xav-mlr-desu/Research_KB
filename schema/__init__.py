@@ -1,5 +1,19 @@
 """Research_KB schema package (v2.0 — 9-axis MECE)."""
 
+from .dossier_schema import (
+    CHECKLIST_SEVERITIES,
+    DATA_FIELD_IMPORTANCE,
+    DOSSIER_ASSET_ALIASES,
+    DOSSIER_DATA_STATUSES,
+    DOSSIER_SCHEMA_VERSION,
+    DOSSIER_STATUSES,
+    DOSSIER_TARGET_DESKS,
+    PRICING_ANCHOR_ORDERS,
+    REQUIRED_DOSSIER_FIELDS,
+    REQUIRED_DOSSIER_SECTIONS,
+    parse_dossier_markdown,
+    validate_dossier_record,
+)
 from .taxonomy import (
     ASSETS,
     CONTENT_GENRES,
@@ -38,10 +52,22 @@ from .taxonomy import (
 
 __all__ = [
     "ASSETS",
+    "CHECKLIST_SEVERITIES",
     "CONTENT_GENRES",
     "CURATION_TIERS",
+    "DATA_FIELD_IMPORTANCE",
     "DATA_TIERS",
+    "DOSSIER_ASSET_ALIASES",
+    "DOSSIER_DATA_STATUSES",
+    "DOSSIER_SCHEMA_VERSION",
+    "DOSSIER_STATUSES",
+    "DOSSIER_TARGET_DESKS",
     "DOMAIN_TO_INSTITUTION",
+    "PRICING_ANCHOR_ORDERS",
+    "REQUIRED_DOSSIER_FIELDS",
+    "REQUIRED_DOSSIER_SECTIONS",
+    "parse_dossier_markdown",
+    "validate_dossier_record",
     "ECONOMIC_L1",
     "ECONOMIC_L1_ZH",
     "ECONOMIC_L2",

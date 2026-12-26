@@ -8,13 +8,14 @@
 
 | 资产 | 文件路径 | 规模 | 说明 |
 | :--- | :--- | ---: | :--- |
-| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,849` 篇 | 含 `reports`/`factors`/`factor_desk_status`(`9,338`)/`doc_aliases`(`16,878`，含 `124` 重叠历史 ID 与 `143` 学术/机构/微信外部 ID 解析)/`archetypes`/`syntheses`、统一排序视图与中文分词 BM25 全文检索（当前 `catalog_revision = kb2-fbac8822cafb`） |
+| **统一研报 SQLite + CJK FTS5 引擎** | `catalog/kb.sqlite` | `16,849` 篇 | 含 `reports`/`factors`/`factor_desk_status`(`9,338`)/`doc_aliases`(`16,878`，含 `124` 重叠历史 ID 与 `143` 学术/机构/微信外部 ID 解析)/`archetypes`/`syntheses`/`asset_dossiers`(`8` 册 + `asset_dossiers_fts`)、统一排序视图与中文分词 BM25 全文检索（当前 `catalog_revision = kb2-cdbb2dd32b4f`，`dossiers_fingerprint = 9605277926b44c5c`） |
+| **一等标的手册（Asset Dossiers）** | `asset_dossiers/*.md` | `8` 册 | 覆盖 `futures_treasury` / `futures_index` / `futures_commodity`（含黑/有/能/农/贵 5 大子板块）/ `equity` / `etf_lof` / `convertible_bond` / `options_equity` / `options_commodity`；每册含 6 大必查章节、结构化 YAML（合约规则、一二阶定价锚、历史真实非对称陷阱、本地数据湖 Mandatory Data Contract、Regime 护栏、Pre-Design Mandatory Gate 清单与库内研报外键校验） |
 | **Tier-1 图表/代码核验精读** | `digests/**/*.md` & `catalog/reports_curated.jsonl` | `445` 篇 | `203` `broker_pdf`（33 家机构，含华泰 74/光大 26/海通 22/广发 13/财通 12/方正 5/招商 4/中泰 4/东方 4/浙商 3/国信 3/华创 3/东吴 3 等）+ `84` `wechat_mp`（含开源证券 81 + 湖畔公寓28号《熊猫讲期权》15 篇合辑 3 卷）+ `155` `academic_paper`（113 家机构；按机构类型：`sellside_broker` 282 / `academic` 95 / `buy_side_quant` 34 / `independent_research` 31 / `futures_institute` 2）+ `3` `internal_synthesis`；按领域分布：策略/择时/轮动/配置/套利/事件/风控/执行合计 **`255` 篇**（含 `derivatives_arb` `24`、`microstructure_execution` `25`）+ `alpha_factor` `119` 篇 + `ai_ml_infrastructure` `62` 篇 + `market_survey` `9` 篇；Wave G1–G20 及专题增补 **362 篇**，**124 篇**重叠历史 `rpt_*` 已动态去重升级 |
 | **全量统一研报目录** | `catalog/reports_unified.jsonl.gz` | `16,849` 篇 | `445` Tier-1 + `1` 因子日历合集 + `16,403` 历史卖方研报（自动补回 `2,679` 篇缺失机构名） |
 | **统一跨资产因子/模型卡片库** | `catalog/factors_unified.jsonl.gz` | `4,876` 张 | 去重活跃 **`4,810` 张**，可执行 DSL **`689` 张**（100% 活跃；原 `17` 张已被 Tier-1 `curated_digest` 替代的 `broker_extracted` 旧 DSL 卡已于 2026-12-26 清理移出，涉及 11 篇报告；其余 `66` 张非 DSL 同源旧卡保留溯源）。**全局默认**状态（跨交易台零污染基准）：`127` `local_oos_verified_strong` / `91` `local_oos_verified_weak` / `3,913` `broker_reported` / `578` `blocked_data` / `98` `local_falsified` / `17` `local_redundant` / `27` `impl_bug_flagged` / `25` `untested`；**`cn_equity` 独立交易台实证状态**（叠加 `factor_desk_overrides.jsonl` 后）：`161` `local_oos_verified_strong` / `283` `local_oos_verified_weak` / `3,505` `broker_reported` / `641` `blocked_data` / `217` `local_falsified` / `17` `local_redundant` / `27` `impl_bug_flagged` / `25` `untested`。三路平权溯源通道：`broker_extracted` `2,387`（`66` 张非 DSL 同源重复已标去重）、`curated_digest` `1,576`（Wave G1–G20 及专题增补 `1,260` 张；含 `455` 期货主标/`1,264` 可迁移期货）、`factor_calendar` `913`（含 `69` 期货原生因子）。*注：`Tier-1/2/3` 仅适用于研报正文颗粒度（`reports.curation_tier`），不作为因子分级；`catalog/factors_curated.jsonl` 仅为新精读报告的 ETL 增量输入台账。* |
 | **分交易台实证覆盖台账** | `catalog/factor_desk_overrides.jsonl` | `408` 条 | 幂等按 `(factor_id, desk)` 隔离写入：当前含 `Ashare_LFT` post-`08de569` `desk="cn_equity"` 全量实证回写包（`34` strong / `192` weak / `119` falsified / `63` blocked_data），严禁污染 `futures_*` / `hft_maker` 等其他交易台（其余 7 个交易台均保持 100% `broker_reported`） |
 | **策略原型库与护栏** | `catalog/strategy_archetypes.json` | `33` 类 | 映射至 v2.0 `strategy_track` / `research_domain`，附实证休眠/证伪护栏 |
-| **全景专题综述** | `syntheses/*.md` | `5` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录、2024–2026 券商增量综述与 **2026 GitHub/海外量化全景索引** |
+| **全景专题综述与门禁 SOP** | `syntheses/*.md` | `6` 篇 | 2015–2026 十二年方向全景、挖掘报告、2020–2026 金工目录、2024–2026 券商增量综述、2026 GitHub/海外量化全景索引与 **跨资产标的手册 Pre-Design Mandatory Gate SOP 及三仓补丁提示词** |
 | **GitHub/arXiv/机构 上游源清单** | `catalog/github_sources_manifest.jsonl` | `24` 项 | `21` 个已浅克隆 GitHub 仓库 + `48` 篇开放 arXiv PDF + `31` 篇 Global Research Hub 封箱 PDF（原件存于 `.gitignore` 忽略目录 `raw_sources/`） |
 | **实证基准台账** | `catalog/empirical_benchmarks/*.json` | `3` 份 | `calendar_107_orth34_l2.json`（34 因子全栈正交 + 严苛 L2 消融）、`p0_p1_ashare_oos_20261220.json` 与 `ashare_lft_cn_equity_master_bundle_20261225.json`（post-`08de569` 408 卡分波次汇总与 34 strong 亮点） |
 
@@ -56,12 +57,23 @@ with ResearchKB() as kb:
 
     # 4) 无缝解析旧 Ashare_LFT report_id -> 命中最优 Tier-1 精读全文
     md = kb.read_digest("8370385")
+
+    # 5) 策略设计前必过 Pre-Design Mandatory Gate（标的机理手册 + 数据契约自检）
+    dossiers = kb.list_asset_dossiers()
+    ts_dossier = kb.get_asset_dossier("futures_treasury")
+    gate = kb.check_design_checklist("futures_treasury", addressed_check_ids=[...], strict=True)
 ```
 
 ### 2. CLI 查询（`tools/query.py`）
 ```bash
 # 全局统计概览
 python3 /home/xav/project/Research_KB/tools/query.py --summary
+
+# 浏览 8 册标的手册 / 检索特定陷阱或机制 / 执行设计前硬门禁
+python3 /home/xav/project/Research_KB/tools/query.py --dossiers
+python3 /home/xav/project/Research_KB/tools/query.py --dossiers --q "自动行权"
+python3 /home/xav/project/Research_KB/tools/query.py --dossier futures_treasury --full
+python3 /home/xav/project/Research_KB/tools/query.py --check-design futures_treasury --enforce
 
 # 中文全文检索（默认过滤周报/路演）
 python3 /home/xav/project/Research_KB/tools/query.py --q "聪明钱" --limit 5
@@ -80,7 +92,8 @@ python3 /home/xav/project/Research_KB/tools/query.py --read 8370385
 ```
 
 ### 4. 自适应下游接入契约（API v2.1，兼容 `schema_version="2.0"`）
-- **确定性水位线与版本指纹**：`kb.version_info()` 返回与构建路径无关的 `catalog_revision`（`kb2-<sha256[:12]>`）及 `reports_fingerprint` / `factors_fingerprint` / `desk_status_fingerprint` / `archetypes_fingerprint`（`migrate_to_v2.py` 与 `--rebuild-sqlite` 产出完全一致）。
+- **确定性水位线与版本指纹**：`kb.version_info()` 返回与构建路径无关的 `catalog_revision`（`kb2-<sha256[:12]>`）及 `reports_fingerprint` / `factors_fingerprint` / `desk_status_fingerprint` / `archetypes_fingerprint` / `dossiers_fingerprint`（`migrate_to_v2.py` 与 `--rebuild-sqlite` 产出完全一致）。
+- **Pre-Design Mandatory Gate（防标的盲区机制）**：`kb.list_asset_dossiers()` / `kb.get_asset_dossier(asset_id)` / `kb.search_asset_dossiers(q)` / `kb.check_design_checklist(asset_id, ...)` 为下游 `Ashare_LFT`、`Futures`、`hft_maker` 提供设计前强制自检，自动拦截未回应 `blocker/critical` 必查项与本地 `missing_critical` 必接数据缺口（详见 [`syntheses/ASSET_DOSSIERS_PRE_DESIGN_GATE_SOP.md`](syntheses/ASSET_DOSSIERS_PRE_DESIGN_GATE_SOP.md)）。
 - **差量同步（不再硬编码总数 `== N`）**：`kb.diff_since(since_revision=..., known_factor_ids=..., known_doc_ids=..., assets=..., desk=..., migration_desk=...)` 自动返回新增因子/研报、`revision_changed` 与已去重/缺失的旧 ID。
 - **O(1) 精确查询与无截断拉取**：`kb.get_factor(factor_id, desk=...)` 直查主键；`search_factors()` / `search_reports()` 支持 `limit=None`（CLI `--limit 0`）避免隐性截断；`iter_factors()` / `iter_reports()` 提供全量迭代。
 - **按交易台隔离实证状态（防跨市场串扰）**：SQLite 内置 `factor_desk_status(factor_id, desk, empirical_status, source_project, updated_at, metrics_json)` 表（可选受控回写台账 `catalog/factor_desk_overrides.jsonl`）。`cn_equity` 保留 A 股/因子日历实证状态；`futures_commodity` / `futures_index` / `futures_treasury` / `hft_maker` 等交易台均独立从 `broker_reported` 起算，**不再继承 A 股 `blocked_data`**。
@@ -104,24 +117,28 @@ python3 /home/xav/project/Research_KB/tools/validate_kb.py
 ## 四、目录结构
 ```text
 Research_KB/
-├── schema/                 # v2.0 9 轴 MECE 受控词表与机构归一化
-├── digests/                # 391 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
-├── syntheses/              # 5 篇跨资产专题全景综述（含 2026 GitHub/海外量化索引）
+├── schema/                 # v2.0 9 轴 MECE 受控词表、机构归一化与 Asset Dossier schema
+├── asset_dossiers/         # 8 册一等标的机理、定价锚、历史陷阱、数据契约与设计必查手册（YAML + Markdown）
+├── digests/                # 445 篇 Tier-1 图表/代码核验精读 Markdown（v2.0 YAML frontmatter）
+├── syntheses/              # 6 篇跨资产专题全景综述与 Pre-Design Gate SOP 下游补丁指南
+├── tests/                  # Asset Dossier & Pre-Design Gate 单元与边界回归测试
 ├── catalog/
 │   ├── kb.sqlite           # 统一 SQLite + CJK FTS5 查询库（.gitignore 忽略，可随时一键重建）
 │   ├── reports_curated.jsonl
 │   ├── reports_unified.jsonl.gz
 │   ├── factors_curated.jsonl # 新精读报告增量入库 ETL 台账（非独立因子分类，汇入 factors_unified.jsonl.gz）
 │   ├── factors_unified.jsonl.gz
+│   ├── factor_desk_overrides.jsonl
 │   ├── strategy_archetypes.json
-│   ├── empirical_benchmarks/calendar_107_orth34_l2.json
+│   ├── empirical_benchmarks/
 │   ├── raw_manifest.jsonl
 │   └── links_frontier.jsonl
 ├── tools/
-│   ├── kb_client.py        # 零依赖 Python SDK
-│   ├── query.py            # CLI 查询入口
+│   ├── kb_client.py        # 零依赖 Python SDK（含 Asset Dossier & Pre-Design Gate API）
+│   ├── query.py            # CLI 查询与设计门禁入口
 │   ├── migrate_to_v2.py    # 幂等统一迁移与 SQLite 构建器
 │   ├── validate_kb.py      # 严格质量门禁校验器
+│   ├── import_desk_writeback.py
 │   └── crawl_wechat_batch.py
-└── raw_sources/            # 原始 PDF 等大附件（.gitignore 忽略）
+└── raw_sources/            # 原始 PDF / 交易所规则网页快照等附件（.gitignore 忽略）
 ```

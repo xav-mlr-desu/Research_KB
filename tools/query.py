@@ -57,6 +57,16 @@ def _load_known_ids(path: str | None) -> tuple[set[str], set[str]]:
     return fids, dids
 
 
+def _parse_csv_args(vals: list[str] | None) -> list[str]:
+    out: list[str] = []
+    for v in vals or ():
+        for part in str(v).split(","):
+            s = part.strip()
+            if s:
+                out.append(s)
+    return out
+
+
 def print_summary(s: dict) -> None:
     meta = s["meta"]
     print(
@@ -66,7 +76,10 @@ def print_summary(s: dict) -> None:
     print(f"  built_at  : {meta.get('built_at')}  | git_commit: {meta.get('git_commit', 'unknown')}")
     print(f"  reports   : {meta.get('reports_count')}  (aliases={meta.get('aliases_count')})")
     print(f"  factors   : {meta.get('factors_count')}  (dsl={s['factors_dsl_count']}, superseded={s['factors_superseded_count']})")
-    print(f"  archetypes: {meta.get('archetypes_count')}  | syntheses: {meta.get('syntheses_count')}")
+    print(
+        f"  archetypes: {meta.get('archetypes_count')}  | syntheses: {meta.get('syntheses_count')}  "
+        f"| dossiers: {meta.get('dossiers_count', s.get('dossiers_count', 0))}"
+    )
     for k in (
         "reports_by_curation_tier",
         "reports_by_content_genre",
@@ -84,6 +97,12 @@ def print_summary(s: dict) -> None:
         print(f"  {k}: {s[k]}")
     if "factors_by_desk_status" in s:
         print(f"  factors_by_desk_status: {s['factors_by_desk_status']}")
+    if s.get("asset_dossiers"):
+        d_brief = [
+            f"{d['asset_id']}(checks={d['n_checklist_items']},blockers={d['n_blockers']},live={d['n_data_live']},miss={d['n_data_missing_critical']})"
+            for d in s["asset_dossiers"]
+        ]
+        print(f"  asset_dossiers ({len(d_brief)}): {', '.join(d_brief)}")
 
 
 def main() -> int:
@@ -98,6 +117,15 @@ def main() -> int:
     parser.add_argument("--factors", action="store_true")
     parser.add_argument("--archetypes", action="store_true")
     parser.add_argument("--benchmarks", action="store_true")
+    parser.add_argument("--dossiers", action="store_true", help="List or search structured Asset Dossiers")
+    parser.add_argument("--dossier", metavar="ASSET_OR_DOSSIER_ID", help="Inspect one Asset Dossier (e.g. futures_treasury)")
+    parser.add_argument("--full", action="store_true", help="With --dossier, print full Markdown body")
+    parser.add_argument("--check-design", metavar="ASSET_OR_DOSSIER_ID", help="Run Pre-Design Mandatory Gate checklist")
+    parser.add_argument("--addressed", action="append", help="Comma-separated or repeated check_ids addressed in design")
+    parser.add_argument("--available-fields", action="append", help="Comma-separated or repeated data field_ids confirmed available")
+    parser.add_argument("--no-local-status", action="store_true", help="Ignore local lake status; require explicit --available-fields")
+    parser.add_argument("--non-strict", action="store_true", help="Allow unaddressed 'critical' checks (only block on 'blocker')")
+    parser.add_argument("--enforce", action="store_true", help="With --check-design, exit code 2 if gate_verdict == BLOCKED")
     parser.add_argument("--read", metavar="DOC_ID_OR_LEGACY_ID")
     parser.add_argument("--q", default="", help="CJK/English FTS5 search query")
     parser.add_argument("--tier", help="curation_tier filter")
@@ -145,6 +173,111 @@ def main() -> int:
                 )
                 print(f"  desk_status={v['desk_status_count']} (fp={v['desk_status_fingerprint']})")
                 print(f"  archetypes={v['archetypes_count']} (fp={v['archetypes_fingerprint']})")
+                print(f"  dossiers={v.get('dossiers_count', 0)} (fp={v.get('dossiers_fingerprint', '')})")
+            return 0
+
+        if args.dossiers:
+            if args.q:
+                rows = kb.search_asset_dossiers(args.q, limit=eff_limit or 20)
+            else:
+                rows = kb.list_asset_dossiers(asset=args.asset, desk=args.desk)
+            if args.json:
+                print(json.dumps(rows, ensure_ascii=False, indent=2))
+            else:
+                print(f"Asset Dossiers ({len(rows)}):")
+                for d in rows:
+                    sc = f" score={d['_score']}" if "_score" in d else ""
+                    sub = f" sub={len(d['sub_sectors'])}" if d.get("sub_sectors") else ""
+                    print(
+                        f"  - [{d['asset_id']}] {d['title_zh']} | v{d['version']} | "
+                        f"exch={d['exchanges']} | traps={d['n_traps']} | "
+                        f"checks={d['n_checklist_items']}(blk={d['n_blockers']}) | "
+                        f"data=live:{d['n_data_live']}/part:{d['n_data_partial']}/miss:{d['n_data_missing_critical']}"
+                        f"{sub}{sc}"
+                    )
+            return 0
+
+        if args.dossier:
+            rec = kb.get_asset_dossier(args.dossier, include_markdown=True)
+            if rec is None:
+                print(f"Asset dossier not found: {args.dossier}", file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(rec, ensure_ascii=False, indent=2))
+            elif args.full:
+                print(rec.get("markdown", ""))
+            else:
+                print(f"[{rec['dossier_id']}] {rec['title_zh']} ({rec['title_en']})")
+                print(
+                    f"  asset_id={rec['asset_id']} | version={rec['version']} | "
+                    f"verified={rec['last_verified_date']} | exchanges={rec['exchanges']}"
+                )
+                print(f"  instruments={rec['instruments']} | target_desks={rec['target_desks']}")
+                if rec.get("sub_sectors"):
+                    print(f"  sub_sectors={rec['sub_sectors']}")
+                print(f"  summary: {rec['summary']}")
+                print(f"\n  Mandatory Data Contract ({len(rec['mandatory_data_contract'])}):")
+                for f in rec["mandatory_data_contract"]:
+                    print(
+                        f"    - [{f['local_status']:16s}] ({f['importance']:11s}) {f['field_id']}: "
+                        f"{f['name']} -> {f['local_lake_path']}"
+                    )
+                print(f"\n  Pre-Design Checklist ({len(rec['design_checklist'])}):")
+                for c in rec["design_checklist"]:
+                    print(f"    - [{c['severity']:8s}] {c['check_id']} ({c['category']}): {c['question']}")
+                print(f"\n  Use `--dossier {rec['asset_id']} --full` for complete Markdown or `--check-design {rec['asset_id']}` for gate check.")
+            return 0
+
+        if args.check_design:
+            try:
+                res = kb.check_design_checklist(
+                    args.check_design,
+                    addressed_check_ids=_parse_csv_args(args.addressed),
+                    available_data_fields=_parse_csv_args(args.available_fields),
+                    use_local_data_status=not args.no_local_status,
+                    strict=not args.non_strict,
+                )
+            except KeyError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                sc = res["summary_counts"]
+                print(
+                    f"Pre-Design Gate [{res['asset_id']}] {res['title_zh']} -> "
+                    f"VERDICT={res['gate_verdict']} (passed={res['passed']}, strict={res['strict']})"
+                )
+                print(
+                    f"  checks: {sc['addressed_checks']}/{sc['total_checks']} addressed "
+                    f"(missing blockers={sc['missing_blockers']}, criticals={sc['missing_criticals']}, warnings={sc['missing_warnings']})"
+                )
+                print(
+                    f"  data  : {sc['satisfied_data_fields']}/{sc['total_data_fields']} satisfied "
+                    f"(unmet_mandatory={sc['unmet_mandatory_data']}, partial_warnings={sc['partial_data_warnings']})"
+                )
+                if res["blocking_reasons"]:
+                    print("  BLOCKING REASONS:")
+                    for br in res["blocking_reasons"]:
+                        print(f"    ! {br}")
+                if res["missing_blocker_checks"]:
+                    print("  Missing BLOCKER checks:")
+                    for c in res["missing_blocker_checks"]:
+                        print(f"    - {c['check_id']}: {c['question']} | Evidence: {c['required_evidence']}")
+                if res["missing_critical_checks"]:
+                    print("  Missing CRITICAL checks:")
+                    for c in res["missing_critical_checks"]:
+                        print(f"    - {c['check_id']}: {c['question']} | Evidence: {c['required_evidence']}")
+                if res["unmet_mandatory_data_fields"]:
+                    print("  Unmet MANDATORY data fields:")
+                    for f in res["unmet_mandatory_data_fields"]:
+                        print(f"    - {f['field_id']} [{f['local_status']}]: {f['name']} ({f['local_lake_path']})")
+                if res["partial_data_warnings"]:
+                    print("  Partial/Caveat data warnings:")
+                    for f in res["partial_data_warnings"]:
+                        print(f"    - {f['field_id']} [{f['local_status']}]: {f.get('caveat') or f['name']}")
+            if args.enforce and not res["passed"]:
+                return 2
             return 0
 
         if args.factor:
