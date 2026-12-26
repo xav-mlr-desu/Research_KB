@@ -8,6 +8,9 @@ guardrails, and Pre-Design Mandatory Gate checklists.
 
 from __future__ import annotations
 
+import hashlib
+import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -94,6 +97,7 @@ DOSSIER_ASSET_ALIASES: dict[str, str] = {
     "rates": "futures_treasury",
     "ts": "futures_treasury",
     "tf": "futures_treasury",
+    "t": "futures_treasury",
     "tl": "futures_treasury",
     "index_futures": "futures_index",
     "idx_futures": "futures_index",
@@ -121,6 +125,9 @@ DOSSIER_ASSET_ALIASES: dict[str, str] = {
     "index_options": "options_equity",
     "etf_options": "options_equity",
     "options": "options_equity",
+    "io": "options_equity",
+    "ho": "options_equity",
+    "mo": "options_equity",
     "options_comm": "options_commodity",
     "commodity_options": "options_commodity",
     "futures_options": "options_commodity",
@@ -370,3 +377,40 @@ def validate_dossier_record(
             errors.append(f"{ctx}: missing mandatory Markdown section {sec!r}")
 
     return errors
+
+
+def compute_dossiers_fingerprint(dossiers: Sequence[dict[str, Any]]) -> str:
+    """Compute deterministic 16-char SHA-256 content fingerprint over asset dossiers.
+
+    Each item may hold its Markdown body in ``_body_md``; private ``_*`` keys are
+    excluded from the JSON payload hash so builder and validator produce identical
+    fingerprints regardless of load order.
+    """
+    ordered = sorted(
+        dossiers,
+        key=lambda d: str(d.get("asset_id") or d.get("dossier_id") or ""),
+    )
+    lines: list[str] = []
+    for d in ordered:
+        body_md = str(d.get("_body_md") or "")
+        payload = {k: v for k, v in d.items() if not k.startswith("_")}
+        lines.append(
+            json.dumps(
+                [
+                    str(payload.get("dossier_id") or ""),
+                    str(payload.get("asset_id") or ""),
+                    str(payload.get("version") or ""),
+                    str(payload.get("last_verified_date") or ""),
+                    hashlib.sha256(
+                        json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+                    ).hexdigest()[:16],
+                    hashlib.sha256(body_md.encode("utf-8")).hexdigest()[:16],
+                ],
+                ensure_ascii=False,
+            )
+        )
+    h = hashlib.sha256()
+    for ln in sorted(lines):
+        h.update(ln.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()[:16]

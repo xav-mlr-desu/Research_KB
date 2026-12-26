@@ -16,8 +16,14 @@ if str(KB_ROOT) not in sys.path:
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from kb_client import ResearchKB, build_fts_query, normalize_dossier_key  # noqa: E402
-from schema import REQUIRED_DOSSIER_SECTIONS, parse_dossier_markdown, validate_dossier_record  # noqa: E402
+from kb_client import DOSSIER_ALIASES, ResearchKB, build_fts_query, normalize_dossier_key  # noqa: E402
+from schema import (  # noqa: E402
+    DOSSIER_ASSET_ALIASES,
+    REQUIRED_DOSSIER_SECTIONS,
+    compute_dossiers_fingerprint,
+    parse_dossier_markdown,
+    validate_dossier_record,
+)
 
 EXPECTED_EIGHT_ASSETS = {
     "futures_treasury",
@@ -60,7 +66,11 @@ def test_commodity_dossier_covers_all_five_subsectors() -> None:
 
 
 def test_aliases_and_lookup_edge_cases() -> None:
+    assert DOSSIER_ALIASES == DOSSIER_ASSET_ALIASES
     assert normalize_dossier_key("dossier_futures_treasury") == "futures_treasury"
+    assert normalize_dossier_key("TS") == "futures_treasury"
+    assert normalize_dossier_key("TF") == "futures_treasury"
+    assert normalize_dossier_key("T") == "futures_treasury"
     assert normalize_dossier_key("TL") == "futures_treasury"
     assert normalize_dossier_key("IM") == "futures_index"
     assert normalize_dossier_key("CTA") == "futures_commodity"
@@ -68,6 +78,9 @@ def test_aliases_and_lookup_edge_cases() -> None:
     assert normalize_dossier_key("QDII") == "etf_lof"
     assert normalize_dossier_key("cbond") == "convertible_bond"
     assert normalize_dossier_key("options_eq") == "options_equity"
+    assert normalize_dossier_key("IO") == "options_equity"
+    assert normalize_dossier_key("HO") == "options_equity"
+    assert normalize_dossier_key("MO") == "options_equity"
     assert normalize_dossier_key("options_comm") == "options_commodity"
     assert normalize_dossier_key("") == ""
 
@@ -75,6 +88,15 @@ def test_aliases_and_lookup_edge_cases() -> None:
         assert kb.get_asset_dossier("") is None
         assert kb.get_asset_dossier("   ") is None
         assert kb.get_asset_dossier("nonexistent_asset_xyz") is None
+
+        for flagship_alias, expected_asset in (
+            ("T", "futures_treasury"),
+            ("IO", "options_equity"),
+            ("HO", "options_equity"),
+            ("MO", "options_equity"),
+        ):
+            d_hit = kb.get_asset_dossier(flagship_alias, include_markdown=False)
+            assert d_hit is not None and d_hit["asset_id"] == expected_asset
 
         d_alias = kb.get_asset_dossier("treasury", include_markdown=False)
         d_full = kb.get_asset_dossier("dossier_futures_treasury", include_markdown=True)
@@ -95,6 +117,10 @@ def test_fts5_search_and_adversarial_queries() -> None:
     assert build_fts_query("首板Alpha") == '"首 板" Alpha'
     assert build_fts_query("AND OR NOT") == ""
     assert build_fts_query("---") == ""
+    assert build_fts_query("foo AND NOT bar") == "foo NOT bar"
+    assert build_fts_query("股指AND") == '"股 指" "AND"'
+    assert build_fts_query("(OR)中文") == '"OR" "中 文"'
+    assert build_fts_query("NEAR") == '"NEAR"'
 
     with ResearchKB() as kb:
         expected_hits = {
@@ -112,10 +138,29 @@ def test_fts5_search_and_adversarial_queries() -> None:
             hits = kb.search_asset_dossiers(q, limit=5)
             assert expected_asset in [h["asset_id"] for h in hits], f"Query {q!r} missed {expected_asset}"
 
-        # Adversarial punctuation / empty queries must never raise sqlite3.OperationalError
-        for weird in ("±20%", "T+0", "30Y-10Y", "AND", "OR", "NOT", "((()))", "", "   "):
-            res = kb.search_asset_dossiers(weird, limit=5)
-            assert isinstance(res, list)
+        # Adversarial punctuation / embedded boolean / empty queries must never raise sqlite3.OperationalError
+        # and must strictly obey limit (non-empty symbol-only queries return [])
+        for weird in (
+            "±20%", "T+0", "30Y-10Y", "AND", "OR", "NOT", "NEAR", "NEAR/3",
+            "股指AND", "股指OR", "股指NOT", "(OR)中文", "中文(OR)", "中文(AND)",
+            "title_seg:foo", "foo AND NOT bar", "((()))", "", "   ",
+        ):
+            res_d = kb.search_asset_dossiers(weird, limit=2)
+            res_r = kb.search_reports(weird, limit=2)
+            res_f = kb.search_factors(weird, limit=2)
+            assert isinstance(res_d, list) and len(res_d) <= 2
+            assert isinstance(res_r, list) and len(res_r) <= 2
+            assert isinstance(res_f, list) and len(res_f) <= 2
+
+        assert kb.search_asset_dossiers("((()))", limit=5) == []
+        assert kb.search_asset_dossiers("AND", limit=5) == []
+        assert len(kb.search_asset_dossiers("", limit=3)) == 3
+
+        # Desk & asset filters compose cleanly with FTS5 queries
+        opt_margin_hits = kb.search_asset_dossiers("保证金", desk="options", limit=5)
+        assert opt_margin_hits and {h["asset_id"] for h in opt_margin_hits}.issubset(
+            {"options_equity", "options_commodity"}
+        )
 
 
 def test_pre_design_checklist_gate_semantics() -> None:
@@ -198,6 +243,68 @@ def test_pre_design_checklist_gate_semantics() -> None:
         assert g_nonstrict["passed"] is True
         assert g_nonstrict["gate_verdict"] == "PASS_WITH_WARNINGS"
 
+        # 6. Single-string guard (must NOT split string into individual characters) + watermark fields
+        g_single_str = kb.check_design_checklist(
+            "futures_treasury",
+            addressed_check_ids="TS_CHK_01_DV01_WEIGHTING",
+        )
+        assert g_single_str["unknown_check_ids"] == []
+        assert g_single_str["satisfied_checks"] == ["TS_CHK_01_DV01_WEIGHTING"]
+        assert str(g_single_str["catalog_revision"]).startswith("kb2-")
+        assert len(str(g_single_str["dossiers_fingerprint"])) == 16
+
+        # 7. Multi-asset TPA portfolio gate aggregation (4 ready assets + etf_lof with full-universe missing_critical)
+        tpa_assets = ("equity", "futures_treasury", "futures_index", "futures_commodity", "etf_lof")
+        tpa_results = {}
+        for aid in tpa_assets:
+            doc = kb.get_asset_dossier(aid, include_markdown=False)
+            assert doc is not None
+            cids = [c["check_id"] for c in doc["design_checklist"]]
+            tpa_results[aid] = kb.check_design_checklist(aid, addressed_check_ids=cids, use_local_data_status=True)
+        assert all(tpa_results[a]["passed"] is True for a in tpa_assets[:4])
+        # etf_lof stays BLOCKED because etf_full_universe_pcf_and_shares is mandatory + missing_critical
+        assert tpa_results["etf_lof"]["passed"] is False
+        assert [f["field_id"] for f in tpa_results["etf_lof"]["unmet_mandatory_data_fields"]] == [
+            "etf_full_universe_pcf_and_shares"
+        ]
+
+
+def test_dossiers_fingerprint_sensitivity_and_local_parquet_columns() -> None:
+    dossiers = []
+    for p in sorted((KB_ROOT / "asset_dossiers").glob("*.md")):
+        fm, body = parse_dossier_markdown(p)
+        rec = dict(fm)
+        rec["dossier_rel_path"] = str(p.relative_to(KB_ROOT))
+        rec["_body_md"] = body
+        dossiers.append(rec)
+
+    fp_orig = compute_dossiers_fingerprint(dossiers)
+    with ResearchKB() as kb:
+        assert kb.version_info()["dossiers_fingerprint"] == fp_orig
+
+    # Mutating body or frontmatter MUST change fingerprint so validate_kb detects stale SQLite
+    mutated = [dict(d) for d in dossiers]
+    mutated[0]["_body_md"] = str(mutated[0]["_body_md"]) + "\n<!-- drift -->\n"
+    assert compute_dossiers_fingerprint(mutated) != fp_orig
+
+    # Verify every live/partial parquet file declared in mandatory_data_contract has all declared exact_columns
+    try:
+        import pyarrow.parquet as pq
+    except ImportError:
+        return
+    for d in dossiers:
+        for f in d["mandatory_data_contract"]:
+            if f["local_status"] not in ("live", "partial"):
+                continue
+            primary = str(f["local_lake_path"]).split(" ")[0].split("（")[0].strip()
+            pp = Path(primary)
+            if pp.is_file() and pp.suffix == ".parquet":
+                actual_cols = set(pq.read_schema(pp).names)
+                missing = [c for c in f["exact_columns"] if c not in actual_cols]
+                assert missing == [], (
+                    f"{d['asset_id']}.{f['field_id']} declares columns {missing} missing from {pp}"
+                )
+
 
 def test_query_cli_dossier_and_gate_commands() -> None:
     py = sys.executable
@@ -235,3 +342,24 @@ def test_query_cli_dossier_and_gate_commands() -> None:
     assert ver["schema_version"] == "2.0"
     assert ver["dossiers_count"] == 8
     assert len(ver["dossiers_fingerprint"]) == 16
+
+    # Verify CLI --dossiers respects --desk with --q and --limit on garbage queries
+    r_filt = subprocess.run(
+        [py, qpy, "--dossiers", "--q", "保证金", "--desk", "options", "--json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    filt_rows = json.loads(r_filt.stdout)
+    assert filt_rows and {x["asset_id"] for x in filt_rows}.issubset({"options_equity", "options_commodity"})
+
+    r_weird = subprocess.run(
+        [py, qpy, "--dossiers", "--q", "股指AND", "--json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert isinstance(json.loads(r_weird.stdout), list)
+
+    r_flagship = subprocess.run([py, qpy, "--dossier", "T", "--json"], capture_output=True, text=True, check=True)
+    assert json.loads(r_flagship.stdout)["asset_id"] == "futures_treasury"

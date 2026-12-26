@@ -197,7 +197,7 @@ mandatory_data_contract:
       - div_ret_1d
       - ttm_div_yield_causal
     update_freq: daily
-    caveat: 2010-2026 全量 4,125 交易日四宽基全收益，用于消除 PRI 基准 1%-2.9% 年化分红漏计偏差。
+    caveat: 2010-01-04 至 2026-12-25 全量 4,124 个经核验 CN 交易日（16,496 行）四宽基全收益，用于消除 PRI 基准 1%-2.9% 年化分红漏计偏差。
   - field_id: eq_intraday_l2_and_auc924
     name: 日内 1m/L2 盘口切片与真实 09:24:53 集合竞价撮合面板（SmartAuc / Tick-LOB）
     importance: mandatory
@@ -235,11 +235,11 @@ mandatory_data_contract:
       - hk_code
       - a_code
       - hk_dividend_tax_rate
+      - tax_classification_basis
       - is_southbound_connect_asof_latest
-      - is_hk_suspended
-      - hk_ttm_div_yield
+      - reg_place
     update_freq: daily
-    caveat: 配套 ah_hk_daily_trading_status.parquet（543,917 行，含 5,521 港股停牌行）与 ah_dividends_history.parquet（4,869 行）；注意 is_southbound_connect_asof_latest 为 2026-12-25 截面快照而非历史 PIT 港股通名单。
+    caveat: 配套 /home/xav/project/macro_cross_asset_data/ah_hk_daily_trading_status.parquet（543,917 行，含 is_hk_suspended 5,521 停牌行及 hk_ttm_div_yield）与 ah_dividends_history.parquet（4,869 行）；注意 is_southbound_connect_asof_latest 为 2026-12-25 截面快照而非历史 PIT 港股通名单。
 regime_guardrails:
   - guardrail_id: EQ_GR_STYLE_AND_MICROCAP_BOX
     indicator: 组合相对基准 CNE6 Size / Liquidity / Volatility 主动暴露与微盘股（后 10% 市值）权重
@@ -410,10 +410,10 @@ dossier_rel_path: asset_dossiers/equity.md
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `eq_daily_ohlcv_adj_status` | A 股日频后复权/原始 OHLCV、VWAP、ST、五态涨跌停 | **Mandatory** | **`live`** | `/home/xav/project/fea_mirror/basic/` (+ `fea_self_computed/`) | `ADJ_CLOSE_FD, CLOSE_FD, VWAP_FD, AMOUNT_FD, ISOPEN_FD, ST_FD, LIMIT_STATUS_FD` | 入口强制 `zfill(6)`、重构 `ADJ_VWAP`、封板仅判 `{+2,-2}`、硬拦 14 类污染前缀 |
 | `eq_cne6_sw_risk_and_weights` | CNE6 风险风格、申万行业与宽基成分权重 | **Mandatory** | **`live`** | `/home/xav/project/fea_mirror/pulled/risk_exposure/` | `CNE6_EXPOSURE_*, SW21_IND_1ST_FD, CALC_WEIGHT_{HS300,ZZ500,ZZ1000}_FD` | 全部盘后落盘，T 日盘前/盘中强制 `.shift(1)` |
-| `eq_csi_tri_benchmarks` | 宽基全收益基准（`H00300/H00016/H00905/H00852`） | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet` | `trading_day, pri_close, tri_close, div_ret_1d, ttm_div_yield_causal` | `2010–2026` 4,125 日全量完备，消除 PRI 基准分红虚增偏差 |
+| `eq_csi_tri_benchmarks` | 宽基全收益基准（`H00300/H00016/H00905/H00852`） | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet` | `trading_day, pri_close, tri_close, div_ret_1d, ttm_div_yield_causal` | `2010-01-04..2026-12-25` 4,124 个经核验交易日全量完备，消除 PRI 基准分红虚增偏差 |
 | `eq_intraday_l2_and_auc924` | 日内 1m/L2 盘口与真实 `09:24:53` 竞价快照 | **Mandatory** | **`live`** | `/home/xav/project/fea_mirror/l2/` (+ `kb_p1_intraday` & `tick_batch_store`) | `L2EX_SPREAD_MED_BP, OB_THICKNESS, IS_ADVSEL_FD, auc924_dir` | 缺真 `09:24:53` 时禁代理回退，主底线恒为 `Cont_VWAP`；跨市须 `demean_by_exchange_board` |
 | `eq_pit_fundamentals_and_flow` | PIT 财报三表、分红公告与四档资金流 | Recommended | **`partial`** | `/home/xav/project/fea_self_computed/mysql_wave1bc/` (+ 内网 MySQL) | `MERGED_FLAG, END_DATE_REP, ACT_PUBTIME, NET_INFLOW_{S,M,L,XL}` | `dyes_ai` 停更于 `2024-09-15`，用 `CNE6_EXPOSURE_ANALSENTI` 替代；禁用 `mkt_equn_mf` 差分 |
-| `eq_ah_cross_border_tax_status` | 212 对 AH 配对（20%/28% 税）、港股停牌与历年分红 | Recommended | **`live`** | `/home/xav/project/macro_cross_asset_data/ah_pair_master.parquet` | `hk_dividend_tax_rate, is_hk_suspended, hk_ttm_div_yield` (+ `ah_hk_daily_trading_status.parquet`) | 543,917 行日频状态含 5,521 停牌行；注意南向标志为最新截面快照 |
+| `eq_ah_cross_border_tax_status` | 212 对 AH 配对（20%/28% 税）、港股停牌与历年分红 | Recommended | **`live`** | `/home/xav/project/macro_cross_asset_data/ah_pair_master.parquet` | `hk_code, a_code, hk_dividend_tax_rate, tax_classification_basis, is_southbound_connect_asof_latest` | 配套 `ah_hk_daily_trading_status.parquet`（543,917 行含 `is_hk_suspended` 5,521 停牌行及 `hk_ttm_div_yield`）与 `ah_dividends_history.parquet`；南向标志为最新截面快照 |
 
 ---
 

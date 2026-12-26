@@ -198,19 +198,19 @@ mandatory_data_contract:
     update_freq: daily
     caveat: 严禁用现货价替代合成远期 F_synth 反解 IV，且须严格过滤静态套利违例报价。
   - field_id: opteq_underlying_and_rf
-    name: 标的指数/ETF 行情、无风险利率曲线与股指期货贴水对照
+    name: 标的指数全收益/价格行情（配套无风险利率与股指期货贴水对照）
     importance: mandatory
     local_status: live
-    local_lake_path: /home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet (+ cffex_index_futures_dominant_causal.parquet & risk_free_rates_daily.parquet)
+    local_lake_path: /home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet
     exact_columns:
       - trading_day
+      - fut_product
       - pri_close
       - tri_close
       - div_pts_1d
-      - SHIBOR_3M
-      - DR007_fixing
+      - ttm_div_yield_causal
     update_freq: daily
-    caveat: 标的指数 TRI/PRI、无风险利率与 IF/IH/IC/IM 期货本地已完备；缺 50ETF/300ETF/500ETF/科创50/创业板 ETF 全量日频及分红公告表（须随期权链同步采买）。
+    caveat: 标的四宽基指数 PRI/TRI（4,124 个经核验交易日，16,496 行）本地已完备，配套 risk_free_rates_daily.parquet（SHIBOR_3M / DR007_fixing）与 cffex_index_futures_dominant_causal.parquet；缺 50ETF/300ETF/500ETF/科创50/创业板 ETF 全量日频及分红公告表（须随期权链同步采买）。
   - field_id: opteq_margin_and_dividend_events
     name: 交易所单腿/组合保证金参数、ETF 现金分红除息调整公告与熔断记录
     importance: mandatory
@@ -383,7 +383,7 @@ $$\text{新合约单位} = \text{round}\!\left(\frac{\text{原合约单位} \tim
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `opteq_full_chain_quotes_and_specs` | 沪深 ETF 期权 & 中金所 `IO/HO/MO` 全链行情、买卖一档、OI、实时合约单位与 `M/A/B` 标志 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待采买） | `option_code, call_put, strike, expiry_date, contract_unit, adj_version_flag, bid1, ask1, volume, open_interest` | **强阻塞项**：严禁仅用理论 BS 价替代真实全链与买卖价差 |
 | `opteq_synth_forward_iv_greeks` | 合成远期、无套利 IV 曲面、Greeks 与 C-VIX / SKEW | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待由全链因果重构） | `synth_forward_px, iv_mid, delta, gamma, vega, theta, cvix_30d, skew_25d` | **强阻塞项**：须基于 Call-Put 平价合成远期反解 |
-| `opteq_underlying_and_rf` | 标的指数 PRI/TRI、无风险利率与期指对照 | **Mandatory** | **`live`** | `csi_total_return_indices_daily.parquet` (+ `cffex_index_futures_dominant_causal.parquet` & `risk_free_rates_daily.parquet`) | `pri_close, tri_close, div_pts_1d, SHIBOR_3M, DR007_fixing` | 指数与利率本地已完备；具体 50/300/500/科创/创业 ETF 分红及日行情随期权链同步补齐 |
+| `opteq_underlying_and_rf` | 标的指数 PRI/TRI（配套无风险利率与期指对照） | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet` | `trading_day, fut_product, pri_close, tri_close, div_pts_1d, ttm_div_yield_causal` | 四指数（4,124 交易日）与配套 `risk_free_rates_daily.parquet` / `cffex_index_futures_dominant_causal.parquet` 已完备；具体 ETF 分红及日行情随期权链同步补齐 |
 | `opteq_margin_and_dividend_events` | 单腿/组合保证金参数、除息合约调整日与组合解除日 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待采买） | `maint_margin_cny, ex_div_adj_date, old_unit, new_unit, portfolio_margin_unwind_date` | **强阻塞项**：卖方与备兑策略缺失将导致爆仓与强平风险隐形 |
 
 ---

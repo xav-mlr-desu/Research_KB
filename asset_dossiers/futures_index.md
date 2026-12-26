@@ -40,7 +40,7 @@ contract_mechanics:
     中金所对单个客户（含实际控制关系账户组）在 IF/IH/IC/IM 单合约日内投机开仓限额为 500 手（买开+卖开合计）；
     套期保值编码开仓不受 500 手限制，但须事前申请套保额度并与现货持仓匹配。
   t_plus_rule: T+0 双向回转交易
-  fee_notes: 平今仓手续费显著高于开仓/平昨仓（典型为平今 ~2.3bp vs 开仓/平昨 ~0.23bp，相差约 10 倍，按合约成交金额计收）；严禁忽略平今 10 倍惩罚在日内高频来回开平。
+  fee_notes: 平今仓手续费显著高于开仓/平昨仓（2023-03-20 起中金所统一下调平今为 ~2.3bp，2019-04 至 2023-03 期间曾为 3.45bp；开仓/平昨恒为 ~0.23bp，现行相差 10 倍，按合约成交金额计收）；严禁忽略平今 10 倍惩罚在日内高频来回开平。
   special_mechanics: >-
     无实物交割但受单边做空工具稀缺（融券贵/受限）影响，IC/IM 长期结构性贴水；
     套期保值额度需向中金所逐季/动态审批，纯投机账户大资金易触及日内 500 手与持仓限额红线。
@@ -175,7 +175,7 @@ mandatory_data_contract:
       - div_pts_1d
       - ttm_div_yield_causal
     update_freq: daily
-    caveat: 2010-01-01 至 2026-12-25 全量四指数 16,500 行（4,125 CN 交易日，零价格缺失）；已完整覆盖历史已实现分红拖累与因果 TTM 股息率。
+    caveat: 2010-01-04 至 2026-12-25 全量四指数 16,496 行（4,124 个经核验 CN 交易日，零假日重复行与零价格缺失）；已完整覆盖历史已实现分红拖累与因果 TTM 股息率。
   - field_id: if_risk_free_funding
     name: 无风险利率与融资基准（SHIBOR_3M / DR007 / GC001）
     importance: mandatory
@@ -196,11 +196,12 @@ mandatory_data_contract:
     local_lake_path: /home/xav/project/macro_cross_asset_data/csi_latest_constituent_weights.parquet
     exact_columns:
       - index_code_src
-      - Date
-      - Constituent Code
-      - Weight(%)
+      - 日期Date
+      - 成份券代码Constituent Code
+      - 成份券名称Constituent Name
+      - 权重(%)weight
     update_freq: monthly
-    caveat: 本地已含 2026-11-30 最新四指数 1,850 条官方权重（及 MySQL dyes_stock.equ_div_pit 历史 PIT 分红公告）；尚缺盘前实时更新的未来 6 个月未公告成分股分红点位预测模型，需在策略层用 PIT 预案+历史派息率补齐。
+    caveat: 本地已含 2026-11-30 最新四指数 1,850 条官方权重（保留中证官方双语原始列名，配套 MySQL dyes_stock.equ_div_pit 历史 PIT 分红公告）；尚缺盘前实时更新的未来 6 个月未公告成分股分红点位预测模型，需在策略层用 PIT 预案+历史派息率补齐。
   - field_id: if_cffex_member_oi_and_intraday_l2
     name: 中金所前 20 席位持仓龙虎榜与日内 500ms/1m 期现同步行情
     importance: recommended
@@ -352,7 +353,7 @@ dossier_rel_path: asset_dossiers/futures_index.md
 ### 1.2 核心交易、结算与限额红线
 - **合约月份与到期日**：当月、下月及随后两个季月（共 4 个合约）；最后交易日与交割日均为**到期月第三个星期五**（顺延规则同法定节假日）。
 - **现金交割结算价机制**：最后交易日交割结算价为标的指数**最后 2 小时（`13:00–15:00`）算术平均价**（非 `15:00` 收盘价！）；日常交易日结算价为最后一小时成交量加权均价。
-- **平今仓 10 倍手续费惩罚**：开仓与平昨费率约 `0.23bp`，而**平今仓费率高达 `~2.3bp`**（约 10 倍；2015 极端管控期曾飙至 `23bp`）。回测若按统一 `0.23bp` 计费，所有日内反手策略均严重失真。
+- **平今仓 10 倍手续费惩罚**：开仓与平昨费率约 `0.23bp`，而**平今仓费率高达 `~2.3bp`**（2023-03-20 起现行标准，2019-04 至 2023-03 期间曾为 `3.45bp`，2015 极端管控期曾飙至 `23bp`）。回测若按统一 `0.23bp` 计费，所有日内反手策略均严重失真。
 - **日内 500 手投机开仓限额**：单客户（含实控组）单合约日内投机买开 + 卖开合计不得超过 **500 手**；仅获批中金所**套期保值编码**的套保开仓不受此限。
 
 ---
@@ -389,9 +390,9 @@ dossier_rel_path: asset_dossiers/futures_index.md
 | 字段 ID | 数据内容 | 级别 | 本地状态 | 本地数据湖路径 | 核心校验列 | 口径说明与缺口警示 |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `if_dominant_and_all_contracts` | `IF/IH/IC/IM` 因果主力连续及全合约日行情 | **Mandatory** | **`live`** | `/home/xav/project/cffex_daily_data/cffex_index_futures_dominant_causal.parquet` | `TradingDay, ProductID, DominantContract, SubDominantContract, SettlementPrice, Ret1D, MonthDiff, RollYieldAnn, AdjCloseBack` | `IF` 自 2010、`IH/IC` 自 2015、`IM` 自 2022 至 2026-12-22（10,809 行）；全 4 合约见 `cffex_index_futures_daily.parquet`（43,236 行） |
-| `if_csi_tri_and_dividends` | 中证全收益指数（`H00300/H00016/H00905/H00852`）与逐日分红点数 | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet` | `trading_day, fut_product, pri_close, tri_close, div_ret_1d, div_pts_1d, ttm_div_yield_causal` | **已全量完备**（`2010-01-01..2026-12-25`，16,500 行，4,125 交易日，零缺失） |
+| `if_csi_tri_and_dividends` | 中证全收益指数（`H00300/H00016/H00905/H00852`）与逐日分红点数 | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/csi_total_return_indices_daily.parquet` | `trading_day, fut_product, pri_close, tri_close, div_ret_1d, div_pts_1d, ttm_div_yield_causal` | **已全量完备**（`2010-01-04..2026-12-25`，16,496 行，4,124 个经核验交易日，零缺失） |
 | `if_risk_free_funding` | 银行间无风险与融资基准利率 | **Mandatory** | **`live`** | `/home/xav/project/macro_cross_asset_data/risk_free_rates_daily.parquet` | `SHIBOR_3M, DR007_fixing, GC001, rf_benchmark_daily` | `2010–2026`（4,237 行） |
-| `if_constituent_weights_and_div_forecast` | 成分股最新权重与前瞻分红除息预测 | **Mandatory** | **`partial`** | `/home/xav/project/macro_cross_asset_data/csi_latest_constituent_weights.parquet` | `index_code_src, Date, Constituent Code, Weight(%)` | 含 2026-11-30 官方 1,850 行成分权重；前瞻未公告分红需结合 `dyes_stock.equ_div_pit` + 历史派息模型预测 |
+| `if_constituent_weights_and_div_forecast` | 成分股最新权重与前瞻分红除息预测 | **Mandatory** | **`partial`** | `/home/xav/project/macro_cross_asset_data/csi_latest_constituent_weights.parquet` | `index_code_src, 日期Date, 成份券代码Constituent Code, 成份券名称Constituent Name, 权重(%)weight` | 含 2026-11-30 官方 1,850 行成分权重（中证原表双语列名）；前瞻未公告分红需结合 `dyes_stock.equ_div_pit` + 历史派息模型预测 |
 | `if_cffex_member_oi_and_intraday_l2` | 中金所前 20 会员持仓与日内期现同步分钟/L2 | Recommended | **`missing_optional`** | `MISSING_LOCALLY` | `member_name, long_oi, short_oi, basis_intraday_1m` | 日频套保/CTA 不阻塞；席位蜘蛛网与日内期现套利需补齐 |
 
 ---

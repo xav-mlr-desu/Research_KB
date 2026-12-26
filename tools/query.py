@@ -178,9 +178,16 @@ def main() -> int:
 
         if args.dossiers:
             if args.q:
-                rows = kb.search_asset_dossiers(args.q, limit=eff_limit or 20)
+                rows = kb.search_asset_dossiers(
+                    args.q,
+                    asset=args.asset,
+                    desk=args.desk,
+                    limit=eff_limit,
+                )
             else:
                 rows = kb.list_asset_dossiers(asset=args.asset, desk=args.desk)
+                if eff_limit is not None:
+                    rows = rows[:eff_limit]
             if args.json:
                 print(json.dumps(rows, ensure_ascii=False, indent=2))
             else:
@@ -247,6 +254,10 @@ def main() -> int:
                 print(
                     f"Pre-Design Gate [{res['asset_id']}] {res['title_zh']} -> "
                     f"VERDICT={res['gate_verdict']} (passed={res['passed']}, strict={res['strict']})"
+                )
+                print(
+                    f"  watermark: rev={res.get('catalog_revision', '')} | "
+                    f"dossiers_fp={res.get('dossiers_fingerprint', '')} | v{res['version']}"
                 )
                 print(
                     f"  checks: {sc['addressed_checks']}/{sc['total_checks']} addressed "

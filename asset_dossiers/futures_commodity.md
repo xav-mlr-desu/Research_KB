@@ -233,7 +233,7 @@ mandatory_data_contract:
       - close_today_fee_val
       - param_source
     update_freq: daily
-    caveat: 覆盖五大所 82 品种（含 B 与 PX）共 143,078 行，严格因果换月 + 单边量仓统一口径 + 310 次涨停 / 228 次跌停精确标记；全合约明细见 commodity_futures_daily.parquet（1,374,296 行）。
+    caveat: 覆盖五大所 80 个活跃历史交易品种（含 B 与 PX；contract_specs 另列 2 个无日频数据的极低流动性品种 BB/FB 共 82 条规格）共 143,078 行，严格因果换月 + 单边量仓统一口径 + 310 次涨停 / 228 次跌停精确标记；全合约明细见 commodity_futures_daily.parquet（1,374,296 行，80 品种）。
   - field_id: comm_exchange_params_daily
     name: SHFE / INE / CZCE 官方逐日保证金、涨跌停板、手续费与平今费率表
     importance: mandatory
@@ -492,7 +492,7 @@ $$F(t, T) = S_t \cdot \exp\big((r + u - y_{\text{conv}})(T - t)\big), \qquad \te
 
 | 字段 ID | 数据内容 | 级别 | 本地状态 | 本地数据湖路径 | 核心校验列 | 口径说明与缺口警示 |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| `comm_dominant_enriched_causal` | 全市场 82 品种因果主力连续（含复权/展期/涨跌停/参数） | **Mandatory** | **`live`** | `/home/xav/project/commodity_daily_data/commodity_futures_dominant_enriched_causal.parquet` | `TradingDay, ProductID, DominantContract, SettlementPrice, VolumeSingleSide, OpenInterestSingleSide, RollYieldAnn, Ret1D, AdjCloseBack, is_limit_up, is_limit_down, spec_margin_ratio, trade_fee_val, close_today_fee_val, param_source` | 143,078 行（含 `B` 与 `PX`），已标记 310 次涨停 / 228 次跌停；全合约见 `commodity_futures_daily.parquet`（1,374,296 行） |
+| `comm_dominant_enriched_causal` | 全市场 80 活跃交易品种因果主力连续（含复权/展期/涨跌停/参数） | **Mandatory** | **`live`** | `/home/xav/project/commodity_daily_data/commodity_futures_dominant_enriched_causal.parquet` | `TradingDay, ProductID, DominantContract, SettlementPrice, VolumeSingleSide, OpenInterestSingleSide, RollYieldAnn, Ret1D, AdjCloseBack, is_limit_up, is_limit_down, spec_margin_ratio, trade_fee_val, close_today_fee_val, param_source` | 143,078 行、80 品种（含 `B` 与 `PX`，不含无日频数据的 `BB/FB`），已标记 310 次涨停 / 228 次跌停；全合约见 `commodity_futures_daily.parquet`（1,374,296 行） |
 | `comm_exchange_params_daily` | SHFE/INE/CZCE 官方逐日保证金/涨跌停/手续费/平今费 | **Mandatory** | **`partial`** | `/home/xav/project/commodity_daily_data/commodity_exchange_params_daily.parquet` | `TradingDay, ExchangeID, ProductID, spec_margin_ratio, limit_up_pct, trade_fee_val, close_today_fee_val, position_limit` | SHFE/INE/CZCE 1,138,708 行官方逐日真值；**DCE/GFEX 无公开 10 年归档**，富化表中以 `param_source='rule_inferred_static'` 显式标明 |
 | `comm_contract_specs` | 82 品种合约乘数与最小变动价位 | **Mandatory** | **`live`** | `/home/xav/project/commodity_daily_data/commodity_contract_specs.parquet` | `ProductID, ExchangeID, multiplier, tick_size, default_limit_pct, default_margin_pct` | 覆盖五大所 82 品种 |
 | `comm_macro_fx_and_rf` | 人民币汇率、无风险利率与跨市场假日日历 | Recommended | **`live`** | `/home/xav/project/macro_cross_asset_data/fx_cny_daily.parquet` | `USDCNY_mid, USDCNY_best, usdcny_ret_1d` (+ `trading_calendars_cn_hk_us.parquet`) | 用于长假外盘风险检测与贵金属/有色汇率折算 |

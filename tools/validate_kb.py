@@ -45,6 +45,7 @@ from schema import (  # noqa: E402
     SCHEMA_VERSION,
     SOURCE_TYPES,
     STRATEGY_TRACKS,
+    compute_dossiers_fingerprint,
     parse_dossier_markdown,
     validate_dossier_record,
 )
@@ -257,6 +258,7 @@ def main() -> int:
     dossiers_dir = KB_ROOT / "asset_dossiers"
     dossiers_by_id: dict[str, dict[str, Any]] = {}
     dossiers_by_asset: dict[str, str] = {}
+    dossier_records_for_fp: list[dict[str, Any]] = []
     if dossiers_dir.is_dir():
         for d_path in sorted(dossiers_dir.glob("*.md")):
             raw = d_path.read_text(encoding="utf-8")
@@ -277,6 +279,8 @@ def main() -> int:
             errors.extend(d_errs)
             did = str(fm.get("dossier_id") or "")
             aid = str(fm.get("asset_id") or "")
+            if aid and d_path.name != f"{aid}.md":
+                errors.append(f"dossier:{did}: filename {d_path.name!r} != expected '{aid}.md'")
             if did in dossiers_by_id:
                 errors.append(f"duplicate dossier_id: {did}")
             if aid in dossiers_by_asset:
@@ -285,6 +289,11 @@ def main() -> int:
                 dossiers_by_id[did] = fm
             if aid:
                 dossiers_by_asset[aid] = did
+            rec_fp = dict(fm)
+            rec_fp["dossier_rel_path"] = actual_rel
+            rec_fp["_body_md"] = body
+            dossier_records_for_fp.append(rec_fp)
+    expected_dossiers_fp = compute_dossiers_fingerprint(dossier_records_for_fp)
 
     # 5. Validate SQLite integrity, counts, and CJK FTS5
     db_path = cat / "kb.sqlite"
@@ -311,8 +320,11 @@ def main() -> int:
                     errors.append(
                         f"SQLite meta.dossiers_count={meta.get('dossiers_count')!r} != {len(dossiers_by_id)}"
                     )
-                if not str(meta.get("dossiers_fingerprint") or ""):
-                    errors.append("SQLite meta missing dossiers_fingerprint")
+                if str(meta.get("dossiers_fingerprint") or "") != expected_dossiers_fp:
+                    errors.append(
+                        f"SQLite meta.dossiers_fingerprint={meta.get('dossiers_fingerprint')!r} "
+                        f"!= live files {expected_dossiers_fp!r} (run migrate_to_v2.py --rebuild-sqlite)"
+                    )
             if meta.get("api_version") != "2.1":
                 errors.append(f"SQLite meta.api_version={meta.get('api_version')!r} != '2.1'")
             if not str(meta.get("catalog_revision") or "").startswith("kb2-"):
@@ -433,7 +445,7 @@ def main() -> int:
                     errors.append(
                         f"list_asset_dossiers() returned {len(listed_dos)} != {len(dossiers_by_id)}"
                     )
-                for aid, fm in dossiers_by_asset.items():
+                for aid in sorted(dossiers_by_asset):
                     got = kb.get_asset_dossier(aid, include_markdown=True)
                     if not got or not got.get("markdown"):
                         errors.append(f"get_asset_dossier({aid!r}) failed or returned empty markdown")

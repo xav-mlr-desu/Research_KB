@@ -46,6 +46,7 @@ from schema import (  # noqa: E402
     LEGACY_ARCHETYPE_TO_TRACK,
     MIGRATION_DESKS,
     SCHEMA_VERSION,
+    compute_dossiers_fingerprint,
     normalize_institution,
     parse_dossier_markdown,
 )
@@ -1648,7 +1649,6 @@ def build_sqlite(
         # Asset Dossiers + CJK FTS5
         dossier_rows = []
         dossier_fts_rows = []
-        dossier_fp_lines: list[str] = []
         for d in asset_dossiers:
             body_md = str(d.get("_body_md") or "")
             payload = {k: v for k, v in d.items() if not k.startswith("_")}
@@ -1701,21 +1701,6 @@ def build_sqlite(
                 segment_cjk(chk_blob),
                 segment_cjk(body_md),
             ))
-            dossier_fp_lines.append(
-                json.dumps(
-                    [
-                        str(payload["dossier_id"]),
-                        str(payload["asset_id"]),
-                        str(payload["version"]),
-                        str(payload["last_verified_date"]),
-                        hashlib.sha256(
-                            json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
-                        ).hexdigest()[:16],
-                        hashlib.sha256(body_md.encode("utf-8")).hexdigest()[:16],
-                    ],
-                    ensure_ascii=False,
-                )
-            )
         if dossier_rows:
             conn.executemany(
                 f"INSERT INTO asset_dossiers VALUES ({','.join('?' * 22)})",
@@ -1778,10 +1763,10 @@ def build_sqlite(
             )
             for a in archetypes
         ])
-        dossiers_fp = _sha256_lines(dossier_fp_lines)
+        dossiers_fp = compute_dossiers_fingerprint(asset_dossiers)
         rev_seed = (
             f"{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}|{dossiers_fp}"
-            if dossier_fp_lines
+            if asset_dossiers
             else f"{reports_fp}|{factors_fp}|{desk_fp}|{arch_fp}"
         )
         catalog_rev = f"kb2-{hashlib.sha256(rev_seed.encode('utf-8')).hexdigest()[:12]}"

@@ -25,15 +25,15 @@ target_desks:
   - futures_commodity
   - multi_asset
 sub_sectors:
-  - 上期所商品期权（多数美式，黄金/铜等特定品种欧式；交割月前1月倒数第5交易日到期）
-  - 上期能源商品期权（原油SC等标的最后交易日前第12交易日到期）
-  - 大商所商品期权（全美式；交割月前1月第12交易日到期）
-  - 郑商所商品期权（全美式；交割月前1月第15日历日前倒数第3交易日到期）
+  - 上期所商品期权（全美式，早期铜/黄金欧式已于2021-11-16起统调为美式；交割月前1月倒数第5交易日到期）
+  - 上期能源商品期权（全美式；原油SC交割月前1月倒数第13交易日到期，即SC期货最后交易日前第12交易日）
+  - 大商所商品期权（全美式；常规交割月前1月第12交易日到期，系列期权前2月第12交易日）
+  - 郑商所商品期权（全美式；常规交割月前1月第15日历日前倒数第3交易日，PX/AP/CJ等为前2月最后日历日前倒数第3交易日）
   - 广期所商品期权（全美式；交割月前1月第5交易日到期；无夜盘）
 summary: >-
   中国五大期货交易所上市数十个商品期权，底层标的为单一月份的“商品期货合约”（而非现货！），存在四大迥异于股指/ETF 期权的致命制度特征：
-  (1) 期权到期日显著早于标的期货交割月约 1 个月，且五大所到期规则各不相同；
-  (2) 大商所/郑商所/广期所与上期所多数为美式期权（买方可于到期前任一交易日提前行权，卖方随时面临被指派变为期货持仓的风险），仅上期所黄金/铜等特定品种为欧式；
+  (1) 期权到期日显著早于标的期货交割月约 1-2 个月，且五大所及同所不同品种到期规则各不相同；
+  (2) 现行五大所商品期权已全部统一为美式期权（买方可于到期前任一交易日提前行权，卖方随时面临被指派变为期货持仓的风险；上期所早期铜/黄金欧式合约已于 2021-11-16 起统调为美式，仅做 2018-2022 跨期历史回测时需区分旧欧式过渡期）；
   (3) 到期日实值期权自动行权将买方/卖方直接转化为“标的期货多/空头寸”——若买方未在盘后截止窗（通常 15:15-15:30，期货公司前置至 15:10-15:20）前主动提交放弃行权且账户无足额期货保证金，将触发保证金穿透与次日开盘强平；
   (4) 虚值与深度实值合约流动性极度贫瘠，且标的期货涨跌停封死会瞬间摧毁 Delta 动态对冲通道。
 contract_mechanics:
@@ -41,14 +41,14 @@ contract_mechanics:
     行权后全部转化为对应标的期货合约的等手数多头/空头持仓（1 手商品期权对应 1 手标的期货，非现金交割亦非直接交割现货！）；
     实值期权到期若未主动申请放弃，交易所按“实值额 > 行权手续费”标准执行自动行权，直接生成标的期货持仓并按期货标准收取全额期货保证金。
   exercise_style_by_exchange: >-
-    美式期权（到期日及之前任一交易日买方均可申请行权）：大商所全品种、郑商所全品种、广期所全品种（SI/LC 等）、上期所绝大多数金属/能化/橡胶期权；
-    欧式期权（仅限到期日当天行权）：上期所黄金（AU）、铜（CU）等特定品种（具体新品种以交易所最新合约细则为准）。
+    现行全市场商品期权统一为美式期权（到期日及之前任一交易日买方均可申请行权）：涵盖 SHFE、INE、DCE、CZCE、GFEX 全部现行上市商品期权品种。
+    历史断层提示：上期所铜（CU，2018 上市）与黄金（AU，2019 上市）早期为欧式期权，上期所于 2020-07-31 发布修订公告并自 2021-11-16 新挂牌合约（CU2211/AU2212 起）全面改为美式，2022-11 后全面完成过渡；回测 2018-2022 历史样本须按合约挂牌期区分欧/美式，2023 年以来全量实盘均为美式。
   expiry_date_mismatch_by_exchange: >-
-    关键红线——商品期权最后交易日（=到期日）远早于标的期货交割月，且五大所规则迥异：
+    关键红线——商品期权最后交易日（=到期日）远早于标的期货交割月，且五大所及分品种规则迥异：
     (1) SHFE 上期所：标的期货交割月前一个月的倒数第 5 个交易日；
-    (2) INE 上期能源：SC 原油为标的期货最后交易日前第 12 个交易日（BC/NR 倒数第 5 日，LU 倒数第 10 日）；
-    (3) DCE 大商所：标的期货交割月前一个月的第 12 个交易日；
-    (4) CZCE 郑商所：标的期货交割月前一个月第 15 个日历日（含）之前的倒数第 3 个交易日；
+    (2) INE 上期能源：SC 原油为标的期货交割月前第一月的倒数第 13 个交易日（即 SC 标的期货最后交易日前第 12 个交易日）；LU 低硫燃料油为倒数第 10 个交易日；BC/NR 为倒数第 5 个交易日；
+    (3) DCE 大商所：常规期权为标的期货交割月前一个月的第 12 个交易日（系列期权为前两个月第 12 个交易日）；
+    (4) CZCE 郑商所：常规品种（SR/CF/TA/MA/RM/OI/SA/FG 等）为标的期货交割月前一个月第 15 个日历日（含）之前的倒数第 3 个交易日；PX/AP/CJ 等特定品种为交割月前两个月最后一个日历日（含）之前的倒数第 3 个交易日；
     (5) GFEX 广期所：标的期货交割月前一个月的第 5 个交易日。
   trading_hours: 与对应标的期货完全一致（含夜盘至 23:00/01:00/02:30，广期所及无夜盘期货对应期权无夜盘）；到期日盘后设行权/放弃/自对冲申请短窗口（交易所通常至 15:15-15:30，期货公司 CTP 前置截单常提早至 15:10-15:20）。
   price_limits: 与标的期货涨跌停板绝对变动幅度一致（期权涨停板 = 前结算价 + 标的期货涨跌停板绝对幅，跌停板不低于最小变动价位）；极端行情下虚值期权单日涨幅可超数倍。
@@ -170,10 +170,10 @@ mandatory_data_contract:
     update_freq: daily
     caveat: 设计任何中国商品期权实盘或正式回测策略前的绝对阻塞项，必须包含真实 bid1/ask1 与各所精确官方 expiry_date。
   - field_id: optcomm_underlying_all_futures_contracts
-    name: 对应单一到期月份标的期货合约全合约日行情与官方涨跌停/保证金参数（严禁仅用主力连线！）
+    name: 对应单一到期月份标的期货合约全合约日行情（配套交易所逐日涨跌停/保证金参数表，严禁仅用主力连线！）
     importance: mandatory
     local_status: live
-    local_lake_path: /home/xav/project/commodity_daily_data/commodity_futures_daily.parquet (+ commodity_exchange_params_daily.parquet)
+    local_lake_path: /home/xav/project/commodity_daily_data/commodity_futures_daily.parquet
     exact_columns:
       - TradingDay
       - ExchangeID
@@ -181,13 +181,11 @@ mandatory_data_contract:
       - InstrumentID_Std
       - SettlementPrice
       - ClosePrice
+      - PreSettlementPrice
       - VolumeSingleSide
       - OpenInterestSingleSide
-      - spec_margin_ratio
-      - limit_up_pct
-      - limit_down_pct
     update_freq: daily
-    caveat: 本地已拥有 1,374,296 行五大所全合约日行情 + 1,138,708 行 SHFE/INE/CZCE 官方逐日保证金与涨跌停参数（DCE/GFEX 静态降级）；必须按 underlying_futures_id 精确关联对应月份期货而非主力连续价。
+    caveat: 本地已拥有 1,374,296 行五大所 80 品种全合约日行情；配套 /home/xav/project/commodity_daily_data/commodity_exchange_params_daily.parquet（1,138,708 行 SHFE/INE/CZCE 官方逐日 spec_margin_ratio / limit_up_pct / limit_down_pct，DCE/GFEX 静态降级）；必须按 InstrumentID_Std 精确关联对应月份期货而非主力连续价。
   - field_id: optcomm_iv_surface_and_margin_rules
     name: 分到期月无套利 IV 曲面（含美式提前行权定价/二叉树）、Greeks 与卖方/组合保证金参数
     importance: mandatory
@@ -209,15 +207,14 @@ mandatory_data_contract:
     name: 无风险利率、中/外盘法定假日日历与农产品/能源关键供需事件日历（USDA / OPEC+ / 仓单注销）
     importance: recommended
     local_status: partial
-    local_lake_path: /home/xav/project/macro_cross_asset_data/risk_free_rates_daily.parquet (+ trading_calendars_cn_hk_us.parquet；缺 USDA/OPEC 历史事件日历)
+    local_lake_path: /home/xav/project/macro_cross_asset_data/risk_free_rates_daily.parquet
     exact_columns:
       - trading_day
       - SHIBOR_3M
-      - is_cn_open
-      - is_us_open
-      - event_flag_usda_opec
+      - DR007_fixing
+      - rf_benchmark_daily
     update_freq: daily
-    caveat: 利率与中美假日本地已有，USDA/OPEC+ 及气象事件日历需在农产品/能化期权上线前补齐。
+    caveat: 本地利率（risk_free_rates_daily.parquet）与中美假日（trading_calendars_cn_hk_us.parquet 中 is_cn_open / is_us_open）已完备；USDA/OPEC+ 及气象事件日历（event_flag_usda_opec）缺失，需在农产品/能化期权上线前补齐。
 regime_guardrails:
   - guardrail_id: OPTCOMM_GR_NO_EXPIRY_AUTO_EXERCISE_SURPRISE
     indicator: 距精确官方到期日天数（DTE）与账户行权后期货保证金覆盖倍数
@@ -246,10 +243,10 @@ regime_guardrails:
 design_checklist:
   - check_id: OPTCOMM_CHK_01_EXACT_EXCHANGE_EXPIRY_AND_STYLE
     severity: blocker
-    category: 交易所到期日与美/欧式规则
-    question: 系统是否按单张合约精确加载五大期货所各自提前约 1 个月的官方到期日（禁止由合约月份硬推）及美式/欧式行权属性（上期所 AU/CU 欧式 vs 其余多数美式）？
+    category: 交易所到期日与美式提前行权规则
+    question: 系统是否按单张合约精确加载五大期货所各自提前 1-2 个月的官方到期日（禁止由合约月份硬推，注意 CZCE PX/AP/CJ 与 DCE 系列期权差异）及现行全美式行权属性（含 2021-11 前历史 CU/AU 欧式断层）？
     required_evidence: 展示五大所到期日校验表与美式提前行权定价模型（如 BAW/二叉树）校验误差。
-    failure_consequence: 剩余期限 T 算错 20-35 天导致 IV/Greeks 全面失真，并造成实盘到期日漏平仓与美式提前被指派意外风险。
+    failure_consequence: 剩余期限 T 算错 20-50 天导致 IV/Greeks 全面失真，并造成实盘到期日漏平仓与美式提前被指派意外风险。
     linked_data_fields:
       - optcomm_full_chain_quotes_and_calendar
       - optcomm_iv_surface_and_margin_rules
@@ -311,17 +308,17 @@ exchange_rulebooks:
   - exchange: SHFE / INE
     title: 上海期货交易所与上海国际能源交易中心期权交易管理办法及各品种期权合约细则
     url_or_ref: https://www.shfe.com.cn/ · https://www.ine.cn/
-    key_clauses: 多数金属/能化为美式（AU/CU 欧式）；SHFE 交割月前1月倒数第5交易日到期、SC 原油为期货最后交易日前第12交易日到期；实值额>行权费自动行权；到期日 15:30 申请截止。
+    key_clauses: 现行全品种均为美式期权（铜/黄金期权已于 2021-11-16 起由欧式统调为美式）；SHFE 交割月前1月倒数第5交易日到期、INE SC 原油为交割月前1月倒数第13交易日（期货最后交易日前第12日）到期；实值额>行权费自动行权；到期日 15:30 申请截止。
   - exchange: DCE / CZCE / GFEX
     title: 大商所、郑商所、广期所期权交易管理办法与行权/自对冲细则
     url_or_ref: https://www.dce.com.cn/ · https://www.czce.com.cn/ · https://www.gfex.com.cn/
-    key_clauses: 全美式期权；DCE 交割月前1月第12交易日、CZCE 前1月第15日历日前倒数第3交易日、GFEX 前1月第5交易日到期（GFEX 无夜盘）；盘后 15:15-15:30 取消自动行权与自对冲申报规则。
+    key_clauses: 全美式期权；DCE 常规前1月第12交易日（系列期权前2月第12日）、CZCE 常规前1月第15日历日前倒数第3交易日（PX/AP/CJ 等前2月最后日历日前倒数第3日）、GFEX 前1月第5交易日到期（GFEX 无夜盘）；盘后 15:15-15:30 取消自动行权与自对冲申报规则。
 dossier_rel_path: asset_dossiers/options_commodity.md
 ---
 
 # 中国商品期货期权（五大期货所：行权 / 提前到期 / 保证金穿透）标的机理与建模必查手册
 
-> **核心警示**：商品期权与股指/ETF 期权是两类截然不同的生物——它的标的是**单一到期月的期货合约**、到期日**比期货交割月提前约 1 个月且五大所各不相同**、多数为**美式可随时提前行权**、且到期实值自动行权直接变成**需要 10–30 倍保证金的期货头寸**。本地目前尚无五大所商品期权历史全链数据（`missing_critical`），**正式策略研发前必须先补采全链数据与精确到期日主表**。
+> **核心警示**：商品期权与股指/ETF 期权是两类截然不同的生物——它的标的是**单一到期月的期货合约**、到期日**比期货交割月提前约 1–2 个月且五大所及分品种各不相同**、**现行全市场统一为美式可随时提前行权**、且到期实值自动行权直接变成**需要 10–30 倍保证金的期货头寸**。本地目前尚无五大所商品期权历史全链数据（`missing_critical`），**正式策略研发前必须先补采全链数据与精确到期日主表**。
 
 ---
 
@@ -329,12 +326,12 @@ dossier_rel_path: asset_dossiers/options_commodity.md
 
 ### 1.1 五大商品期货交易所期权核心规则对照表
 
-| 交易所 | 代表期权品种 | 行权方式 | 最后交易日 / 到期日（核心差异！） | 盘后行权/放弃窗口 | 夜盘与特殊制度 |
+| 交易所 | 代表期权品种 | 行权方式（现行） | 最后交易日 / 到期日（核心差异！） | 盘后行权/放弃窗口 | 夜盘与特殊制度 |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **SHFE 上期所** | `AU, CU, AL, ZN, NI, SN, RU, RB, AG, AO` | **多数美式**（`AU/CU` 等为**欧式**） | 标的期货交割月前一个月的**倒数第 5 个交易日** | 至 `15:30`（期货公司常前置至 `15:15-15:20`） | 同步对应期货夜盘（23:00/01:00/02:30） |
-| **INE 上期能源** | `SC, LU, NR, BC` | 美式 / 分品种细则 | `SC` 原油为期货最后交易日前**第 12 个交易日**；`BC/NR` 倒数第 5 日；`LU` 倒数第 10 日 | 至 `15:30` | `SC` 夜盘至 `02:30` |
-| **DCE 大商所** | `M, C, I, P, PG, L, V, PP, EG, EB, LH` | **全美式** | 标的期货交割月前一个月的**第 12 个交易日** | 至 `15:15-15:30`（支持自对冲） | 多数至 `23:00`；`LH` 等无夜盘 |
-| **CZCE 郑商所** | `SR, CF, TA, MA, RM, OI, SA, FG, PX` | **全美式** | 标的期货交割月前一个月第 15 日历日（含）之前的**倒数第 3 个交易日** | 至 `15:15-15:30`（对冲可设长期有效） | 多数至 `23:00`；`AP/UR` 等无夜盘 |
+| **SHFE 上期所** | `AU, CU, AL, ZN, NI, SN, RU, RB, AG, AO` | **全美式**（`AU/CU` 2021-11-16 起由欧式统调为美式） | 标的期货交割月前一个月的**倒数第 5 个交易日** | 至 `15:30`（期货公司常前置至 `15:15-15:20`） | 同步对应期货夜盘（23:00/01:00/02:30） |
+| **INE 上期能源** | `SC, LU, NR, BC` | **全美式** | `SC` 原油为交割月前第一月**倒数第 13 个交易日**（期货最后交易日前第 12 日）；`LU` 倒数第 10 日；`BC/NR` 倒数第 5 日 | 至 `15:30` | `SC` 夜盘至 `02:30` |
+| **DCE 大商所** | `M, C, I, P, PG, L, V, PP, EG, EB, LH` | **全美式** | 常规：交割月前一个月的**第 12 个交易日**（系列期权：前两个月第 12 日） | 至 `15:15-15:30`（支持自对冲） | 多数至 `23:00`；`LH` 等无夜盘 |
+| **CZCE 郑商所** | `SR, CF, TA, MA, RM, OI, SA, FG, PX` | **全美式** | 常规：前 1 月第 15 日历日（含）前**倒数第 3 交易日**；**`PX/AP/CJ` 等**：前 2 月最后日历日（含）前倒数第 3 交易日 | 至 `15:15-15:30`（对冲可设长期有效） | 多数至 `23:00`；`AP/UR` 等无夜盘 |
 | **GFEX 广期所** | `SI, LC, PS, PT, PD` | **全美式** | 标的期货交割月前一个月的**第 5 个交易日** | `15:00-15:15` 取消自动行权窗 | **全品种无夜盘** |
 
 ### 1.2 自动行权与“保证金穿透”致命机制
@@ -369,9 +366,9 @@ dossier_rel_path: asset_dossiers/options_commodity.md
 | 字段 ID | 数据内容 | 级别 | 本地状态 | 本地数据湖路径 | 核心校验列 | 口径说明与缺口警示 |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `optcomm_full_chain_quotes_and_calendar` | 五大期货所商品期权全链行情、买卖一档、OI、精确到期日与美/欧式属性 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待采买） | `option_id, exchange_id, underlying_futures_id, exercise_style, strike, expiry_date, bid1, ask1, volume, open_interest` | **强阻塞项**：缺真实全链与官方精确到期日严禁上线商品期权策略 |
-| `optcomm_underlying_all_futures_contracts` | 单一到期月份标的期货全合约日行情与官方涨跌停/保证金参数 | **Mandatory** | **`live`** | `/home/xav/project/commodity_daily_data/commodity_futures_daily.parquet` (+ `commodity_exchange_params_daily.parquet`) | `InstrumentID_Std, SettlementPrice, ClosePrice, spec_margin_ratio, limit_up_pct, limit_down_pct` | 本地已备齐 1,374,296 行全合约与 1,138,708 行官方逐日参数；严禁用主力连线替代单月标的 |
-| `optcomm_iv_surface_and_margin_rules` | 美式/欧式无套利 IV 曲面、Greeks、提前行权溢价与保证金参数 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待全链入库后构建） | `iv_mid, delta, gamma, vega, theta, early_exercise_premium, seller_margin_cny` | **强阻塞项**：美式合约须用 BAW/二叉树而非欧式 Black-76 估深实值 |
-| `optcomm_event_calendar_and_rf` | 无风险利率、中美假日日历与 USDA/OPEC+ 供需报告日历 | Recommended | **`partial`** | `risk_free_rates_daily.parquet` + `trading_calendars_cn_hk_us.parquet` | `SHIBOR_3M, is_cn_open, is_us_open, event_flag_usda_opec` | 利率与假日本地已完备；USDA/OPEC+ 历史事件日历待补 |
+| `optcomm_underlying_all_futures_contracts` | 单一到期月份标的期货全合约日行情（配套逐日参数表） | **Mandatory** | **`live`** | `/home/xav/project/commodity_daily_data/commodity_futures_daily.parquet` | `TradingDay, ExchangeID, ProductID, InstrumentID_Std, SettlementPrice, ClosePrice, PreSettlementPrice, VolumeSingleSide, OpenInterestSingleSide` | 本地已备齐 1,374,296 行 80 品种全合约，配套 `commodity_exchange_params_daily.parquet`（1,138,708 行官方逐日保证金与涨跌停）；严禁用主力连线替代单月标的 |
+| `optcomm_iv_surface_and_margin_rules` | 美式无套利 IV 曲面、Greeks、提前行权溢价与保证金参数 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待全链入库后构建） | `iv_mid, delta, gamma, vega, theta, early_exercise_premium, seller_margin_cny` | **强阻塞项**：全美式合约须用 BAW/二叉树而非欧式 Black-76 估深实值 |
+| `optcomm_event_calendar_and_rf` | 无风险利率、中美假日日历与 USDA/OPEC+ 供需报告日历 | Recommended | **`partial`** | `/home/xav/project/macro_cross_asset_data/risk_free_rates_daily.parquet` | `trading_day, SHIBOR_3M, DR007_fixing, rf_benchmark_daily` | 利率与 `trading_calendars_cn_hk_us.parquet` 假日本地已完备；USDA/OPEC+ 历史事件日历待补 |
 
 ---
 

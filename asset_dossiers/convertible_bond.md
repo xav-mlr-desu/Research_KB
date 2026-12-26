@@ -32,7 +32,8 @@ contract_mechanics:
   trading_hours: 日盘 09:30-11:30、13:00-15:00（开盘集合竞价 09:15-09:25，收盘集合竞价 14:57-15:00）；新规下最后交易日证券简称前加挂 "Z" 风险警示标识
   price_limits: >-
     2022-08-01《可转换公司债券交易实施细则》（2025-03 续修）统一规范：
-    上市首日涨跌幅限制为 -43.3% 至 +57.3%（盘中涨跌达 ±20% 和 ±30% 各触发 30 分钟临时停牌）；
+    上市首日开盘集合竞价有效申报范围为发行价 ±30%（70-130 元），全日涨跌幅限制为 -43.3% 至 +57.3%，盘中设两档临时停牌：
+    首次涨跌达 ±20% 临停 30 分钟，首次涨跌达 ±30% 直接临停至当日 14:57（复牌匹配/尾盘交易，若开盘即涨 30% 将直停至 14:57！）；
     上市次日起实行每日 ±20% 涨跌幅限制（此前无涨跌幅，历史数据 2022-08 前后存在显著分布断层！）。
   core_four_clauses: >-
     (1) 有条件强赎条款：转股期内连续 30 个交易日至少 15 日正股收盘 >= 当期转股价 130%（或余额 <3,000 万），发行人有权按面值+应计利息（~100-101元）强制赎回；
@@ -184,17 +185,15 @@ mandatory_data_contract:
     name: 发行人主体/债项信用评级、正股 PB（破净校验）、面值/财务退市风险指标与无违约利率曲线
     importance: mandatory
     local_status: partial
-    local_lake_path: /home/xav/project/cffex_daily_data/cgb_yield_curve_daily.parquet (+ Ashare_LFT 正股基本面；缺债券主体信用评级与中债各评级企业债收益率曲线)
+    local_lake_path: /home/xav/project/cffex_daily_data/cgb_yield_curve_daily.parquet
     exact_columns:
-      - cb_code
-      - issuer_credit_rating
-      - bond_credit_rating
-      - credit_curve_ytm
-      - stock_pb_mrq
-      - stock_price_below_1_5_flag
-      - delisting_risk_score
+      - trading_day
+      - CGB_1Y
+      - CGB_3Y
+      - CGB_5Y
+      - CGB_10Y
     update_freq: daily
-    caveat: 无风险国债曲线与 A 股正股财务在本地可用，但主体/债项信用评级、评级变动与 AA-/A+/A 中债信用曲线缺失。
+    caveat: 无风险国债即期曲线（cgb_yield_curve_daily.parquet，4,244 行）与 A 股正股财务/股价（fea_mirror）本地已就绪；但目标所需的发行人主体/债项信用评级（issuer_credit_rating / bond_credit_rating）、评级变动与 AA-/A+/A 中债信用债收益率曲线（credit_curve_ytm）及退市评分（delisting_risk_score）本地缺失，须随转债数据补齐。
   - field_id: cb_intraday_1m_and_l2
     name: 可转债日内分钟线与正股同步盘口（T+0 异动监控与折价转股套利）
     importance: recommended
@@ -317,7 +316,7 @@ exchange_rulebooks:
   - exchange: SSE / SZSE
     title: 上海/深圳证券交易所可转换公司债券交易实施细则（2022-08 施行 / 2025-03 修订）
     url_or_ref: https://www.sse.com.cn/lawandrules/ · https://www.szse.cn/lawrules/
-    key_clauses: 上市首日 -43.3%/+57.3% 及 ±20%/±30% 两档 30 分钟临停；次日起 ±20% 涨跌幅；T+0 回转；10万+2年个人适当性门槛；最后交易日 "Z" 标识；正股退市同步摘牌。
+    key_clauses: 上市首日开盘 ±30%、全日 -43.3%/+57.3%，盘中 ±20% 临停 30 分钟、±30% 直停至 14:57；次日起 ±20% 涨跌幅；T+0 回转；10万+2年个人适当性门槛；最后交易日 "Z" 标识；正股退市同步摘牌。
 dossier_rel_path: asset_dossiers/convertible_bond.md
 ---
 
@@ -330,7 +329,7 @@ dossier_rel_path: asset_dossiers/convertible_bond.md
 ## 1. 合约物理与交易所制度规则
 
 ### 1.1 2022 新规核心交易物理（2022-08-01 施行，2025-03 续修）
-- **涨跌幅与临停**：上市首日 **`-43.3%` 至 `+57.3%`**（盘中涨跌达 `±20%`、`±30%` 各临停 30 分钟）；**上市次日起实行 `±20%` 日涨跌幅限制**（2022-08 前无涨跌幅，回测存在显著制度断层）。
+- **涨跌幅与临停**：上市首日开盘集合竞价有效范围 `±30%`（70–130 元），全日 **`-43.3%` 至 `+57.3%`**；盘中首次涨跌达 **`±20%` 临停 30 分钟**，首次涨跌达 **`±30%` 直接临停至当日 `14:57`**（若开盘即触 +30% 将全天停牌至 `14:57`！）；**上市次日起实行 `±20%` 日涨跌幅限制**（2022-08 前无涨跌幅，回测存在显著制度断层）。
 - **T+0 与报价**：二级市场实行 **T+0 回转交易**（不可卖空），全价报价（含应计利息），面值 100 元/张，最小交易单位 1 手 = 10 张（1,000 元面值），最小变动 `0.001` 元，**免印花税**。
 - **转股与最后交易日警示**：发行结束满 6 个月方进入转股期；T 日申报转股，**T+1 正股到账方可卖出**；最后交易日证券简称前强制加挂 **`Z`** 风险警示标识；个人适当性门槛为 **2 年交易经验 + 10 万元资产**。
 
@@ -372,7 +371,7 @@ dossier_rel_path: asset_dossiers/convertible_bond.md
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `cb_daily_quotes_and_underlying` | 全市场可转债（含已强赎/退市全历史）日频全价 OHLCV、余额与正股行情 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待采买） | `cb_code, trading_day, close, amount_cny, remaining_size_cny, stock_code, stock_close, stock_limit_status, stock_is_st` | **强阻塞项**：缺历史退市/强赎券将产生致命幸存者偏差 |
 | `cb_clauses_and_event_counters` | 募集条款主表 + 每日 PIT 强赎/下修/回售计数、承诺期与最后交易日 | **Mandatory** | **`missing_critical`** | `MISSING_LOCALLY`（待采买） | `conversion_price, conv_start_date, call_trigger_count_30d, call_announced_flag, last_trading_day_call, call_waiver_end_date, reset_floor_bvps_flag` | **强阻塞项**：缺条款计数与公告状态严禁上线任何可转债策略 |
-| `cb_credit_and_delisting_risk` | 发行人主体/债项评级、正股 PB、退市评分与各评级中债信用曲线 | **Mandatory** | **`partial`** | `cgb_yield_curve_daily.parquet` + 正股基本面（**缺信用评级与信用曲线**） | `issuer_credit_rating, bond_credit_rating, credit_curve_ytm, stock_pb_mrq, delisting_risk_score` | 国债无风险曲线与正股财务本地已有；主体评级与 AA-/A+ 信用曲线缺失 |
+| `cb_credit_and_delisting_risk` | 发行人主体/债项评级、正股 PB、退市评分与各评级中债信用曲线 | **Mandatory** | **`partial`** | `/home/xav/project/cffex_daily_data/cgb_yield_curve_daily.parquet`（**缺信用评级与信用曲线**） | `trading_day, CGB_1Y, CGB_3Y, CGB_5Y, CGB_10Y`（缺 `issuer_credit_rating, credit_curve_ytm, delisting_risk_score`） | 国债无风险曲线与正股财务本地已有；主体评级与 AA-/A+ 信用曲线缺失 |
 | `cb_intraday_1m_and_l2` | 转债分钟线与正股同步盘口 | Recommended | **`missing_optional`** | `MISSING_LOCALLY` | `timestamp, cb_code, cb_price, stock_price, intraday_turnover_pct` | 低频多因子不阻塞；T+0 异动与转股套利必需 |
 
 ---

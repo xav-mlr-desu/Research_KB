@@ -11,12 +11,12 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **`futures_treasury`** | `asset_dossiers/futures_treasury.md` | 中金所 `TS / TF / T / TL` | 4 | 6（3 Blocker） | `5 live / 0 partial / 1 missing_critical*`（个券实价仅套利阻塞） | ✅ 久期/趋势/大类配置**全字段就绪**；基差套利待补 CFETS 逐券实价 |
 | **`futures_index`** | `asset_dossiers/futures_index.md` | 中金所 `IF / IH / IC / IM` | 4 | 6（3 Blocker） | `3 live / 1 partial / 0 missing_critical`（CSI TRI 4 指数全量就绪） | ✅ 基差/展期/对冲/多头替代**核心就绪**；前瞻未公告分红需策略层模型补齐 |
-| **`futures_commodity`** | `asset_dossiers/futures_commodity.md` | 五大所 82 品种（**黑色/有色/能化/农产品/贵金属**） | 5 | 6（3 Blocker） | `3 live / 3 partial / 0 missing_critical` | ✅ 全市场日频 CTA **核心就绪**；DCE/GFEX 逐日参数以 `rule_inferred_static` 显式标注 |
+| **`futures_commodity`** | `asset_dossiers/futures_commodity.md` | 五大所 82 规格 / 80 活跃交易品种（**黑色/有色/能化/农产品/贵金属**） | 5 | 6（3 Blocker） | `3 live / 3 partial / 0 missing_critical` | ✅ 全市场日频 CTA **核心就绪**；DCE/GFEX 逐日参数以 `rule_inferred_static` 显式标注 |
 | **`equity`** | `asset_dossiers/equity.md` | 沪深北 A 股 + 212 对 AH 港股通 | 4 | 6（3 Blocker） | `5 live / 1 partial / 0 missing_critical` | ✅ 5 象限全栈**核心就绪**；内网 PIT 财报按需物化，停更 `dyes_ai` 改用 `ANALSENTI` |
 | **`etf_lof`** | `asset_dossiers/etf_lof.md` | 宽基/债券/黄金/商品/跨境 QDII ETF & LOF | 4 | 5（3 Blocker） | `2 live / 0 partial / 1 missing_critical` | ⚠️ 10 只核心跨资产 ETF 可运行；全市场行业 ETF 轮动/PCF 套利/LOF 策略**数据阻塞** |
 | **`convertible_bond`** | `asset_dossiers/convertible_bond.md` | 沪深可转债（四大条款 + 2022 新规 + 退市破刚兑） | 4 | 6（3 Blocker） | `0 live / 1 partial / 2 missing_critical` | 🔴 **数据强阻塞**：缺全历史（含强赎/退市）行情与 PIT 条款计数表，禁直接立项回测 |
 | **`options_equity`** | `asset_dossiers/options_equity.md` | 沪深 ETF 期权 & 中金所 `IO/HO/MO` | 4 | 5（3 Blocker） | `1 live / 0 partial / 3 missing_critical` | 🔴 **数据强阻塞**：缺真实全链买卖一档、合约单位调整与保证金历史，禁 BS 纸面模拟 |
-| **`options_commodity`** | `asset_dossiers/options_commodity.md` | 五大期货所商品期权（提前到期/自动行权/美欧式） | 4 | 5（3 Blocker） | `1 live / 1 partial / 2 missing_critical` | 🔴 **数据强阻塞**：缺全链买卖一档与五大所精确到期日表，禁在缺数据下上线策略 |
+| **`options_commodity`** | `asset_dossiers/options_commodity.md` | 五大期货所商品期权（提前 1–2 月到期 / 自动行权 / 现行全美式） | 4 | 5（3 Blocker） | `1 live / 1 partial / 2 missing_critical` | 🔴 **数据强阻塞**：缺全链买卖一档与五大所精确到期日表，禁在缺数据下上线策略 |
 
 ---
 
@@ -62,6 +62,8 @@ with ResearchKB() as kb:
         strict=True,
     )
     assert gate["passed"], gate["blocking_reasons"]
+    # 返回结果内置 catalog_revision 与 dossiers_fingerprint 便于直接写入实验台账
+    print(gate["catalog_revision"], gate["dossiers_fingerprint"], gate["gate_verdict"])
 ```
 
 ---
@@ -128,11 +130,11 @@ with ResearchKB() as kb:
 ```markdown
 请在 `/home/xav/project/code/hft_maker/` 仓库内建立轻量化 **Pre-Design / Pre-Deploy Asset Dossier Gate** 核查流程（严禁改动热路径 `<10us` C++17 核心撮合逻辑或引入 Python 运行时依赖，严禁修改 `Research_KB/`）：
 
-1. **新增投研/上线前离线校验脚本与 Runbook（建议位置：`hft_maker/docs/PRE_DEPLOY_ASSET_GATE.md` + 离线脚本 `scripts/verify_asset_dossier_gate.py`，不参与 C++ 编译）**：
+1. **新增投研/上线前离线校验脚本与 Runbook（建议位置：`/home/xav/project/code/hft_maker/hft_maker/docs/PRE_DEPLOY_ASSET_GATE.md` + 离线脚本 `/home/xav/project/code/hft_maker/hft_maker/scripts/verify_asset_dossier_gate.py`，不参与 C++ 编译）**：
    - 离线调用只读 `Research_KB` CLI：
      - 期货做市标的上新/调参前核查：`query.py --check-design futures_commodity`、`--check-design futures_index`、`--check-design futures_treasury`；
      - 若未来拓展股票/ETF/期权做市，同步核查 `equity`、`etf_lof`、`options_equity`、`options_commodity`。
-   - 将核查通过的 `catalog_revision`、`dossiers_fingerprint` 与 `addressed_check_ids` 写入每次上线变更单 / `config/param.json` 旁随附的评审记录。
+   - 将核查通过的 `catalog_revision`、`dossiers_fingerprint` 与 `addressed_check_ids` 写入每次上线变更单 / `hft_maker/config/param.json` 旁随附的评审记录。
 
 2. **针对 `<10us` 高频做市与盘口执行层的硬核查清单（映射自 `Research_KB` 标的手册）**：
    - **SHFE / INE 期货品种**：确认 `CloseYesterday` 平昨优先路由与当日交易所动态平今手续费（`commodity_exchange_params_daily.parquet`）已同步至费率返还/成本参数，防止交易所盘后突调平今费击穿做市边际收益；
@@ -142,5 +144,5 @@ with ResearchKB() as kb:
    - **异常交易与自成交防护**：确认单品种日内报撤单笔数、信息量与实控组自成交隔离严格低于五大期货所及中金所异常交易红线。
 
 3. **构建校验**：
-   - 确认 `hft_maker/Makefile` 编译产物与 C++17 头文件零回归，且离线门禁脚本对 `futures_commodity` 的空自证返回 `BLOCKED`、完整自证返回 `PASS`。
+   - 确认 `/home/xav/project/code/hft_maker/hft_maker/Makefile` 编译产物与 C++17 头文件零回归，且离线门禁脚本对 `futures_commodity` 的空自证返回 `BLOCKED`、完整自证返回 `PASS`。
 ```

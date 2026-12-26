@@ -65,6 +65,7 @@ DOSSIER_ALIASES: dict[str, str] = {
     "rates": "futures_treasury",
     "ts": "futures_treasury",
     "tf": "futures_treasury",
+    "t": "futures_treasury",
     "tl": "futures_treasury",
     "index_futures": "futures_index",
     "idx_futures": "futures_index",
@@ -92,6 +93,9 @@ DOSSIER_ALIASES: dict[str, str] = {
     "index_options": "options_equity",
     "etf_options": "options_equity",
     "options": "options_equity",
+    "io": "options_equity",
+    "ho": "options_equity",
+    "mo": "options_equity",
     "options_comm": "options_commodity",
     "commodity_options": "options_commodity",
     "futures_options": "options_commodity",
@@ -130,10 +134,27 @@ def normalize_desk(desk: str | None) -> str | None:
 
 _FTS_SAFE_ASCII_RE = re.compile(r"^[A-Za-z0-9_]+$")
 _FTS_BOOL_OPS = {"AND", "OR", "NOT"}
+_FTS_RESERVED_KEYWORDS = {"AND", "OR", "NOT", "NEAR"}
+
+
+def _normalize_id_iterable(vals: Iterable[str] | str | None) -> set[str]:
+    """Normalize a collection (or single string) of IDs without splitting strings into chars."""
+    if vals is None:
+        return set()
+    if isinstance(vals, (str, bytes)):
+        s = vals.decode("utf-8") if isinstance(vals, bytes) else vals
+        s = s.strip()
+        return {s} if s else set()
+    return {str(x).strip() for x in vals if str(x).strip()}
 
 
 def build_fts_query(raw_query: str) -> str:
-    """Convert natural CJK/English search text into safe SQLite FTS5 phrase queries."""
+    """Convert natural CJK/English search text into safe SQLite FTS5 phrase queries.
+
+    Guarantees that arbitrary user punctuation, embedded/dangling boolean keywords
+    (e.g. ``股指AND``, ``(OR)中文``, ``NEAR``), or ``AND NOT`` patterns never raise
+    ``sqlite3.OperationalError`` on SQLite FTS5.
+    """
     cleaned = str(raw_query or "").replace('"', " ").replace("'", " ").strip()
     if not cleaned:
         return ""
@@ -141,24 +162,34 @@ def build_fts_query(raw_query: str) -> str:
     out_tokens: list[str] = []
     for tok in cleaned.split():
         if tok in _FTS_BOOL_OPS:
-            # Avoid leading/consecutive boolean operators that trigger FTS5 syntax errors
-            if out_tokens and out_tokens[-1] not in _FTS_BOOL_OPS:
-                out_tokens.append(tok)
-            continue
-        if CJK_RUN_RE.search(tok):
-            def _repl(match: re.Match[str]) -> str:
-                chars = " ".join(list(match.group(0)))
-                return f' "{chars}" '
-
-            # Strip stray non-word punctuation outside CJK runs so FTS5 never chokes
-            sanitized = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9_\s]", " ", tok)
-            piece = " ".join(CJK_RUN_RE.sub(_repl, sanitized).split())
-            if piece:
-                out_tokens.append(piece)
-        elif _FTS_SAFE_ASCII_RE.match(tok):
+            if not out_tokens:
+                continue
+            if out_tokens[-1] in _FTS_BOOL_OPS:
+                # SQLite FTS5 supports binary `A NOT B` (not `A AND NOT B`): preserve negation semantics
+                if out_tokens[-1] == "AND" and tok == "NOT":
+                    out_tokens[-1] = "NOT"
+                continue
             out_tokens.append(tok)
+            continue
+
+        if CJK_RUN_RE.search(tok):
+            sanitized = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9_\s]", " ", tok)
+            sub_pieces: list[str] = []
+            for part in re.findall(r"[\u4e00-\u9fff]+|[A-Za-z0-9_]+", sanitized):
+                if CJK_RUN_RE.fullmatch(part):
+                    sub_pieces.append(f'"{" ".join(list(part))}"')
+                elif part in _FTS_RESERVED_KEYWORDS:
+                    # Quote embedded FTS5 keywords so `股指AND` / `(OR)中文` never break syntax
+                    sub_pieces.append(f'"{part}"')
+                else:
+                    sub_pieces.append(part)
+            if sub_pieces:
+                out_tokens.append(" ".join(sub_pieces))
+        elif _FTS_SAFE_ASCII_RE.match(tok):
+            # Quote bare reserved keyword `NEAR` so it is matched as text instead of FTS5 operator
+            out_tokens.append(f'"{tok}"' if tok in _FTS_RESERVED_KEYWORDS else tok)
         else:
-            # Quote hyphenated / symbolic tokens like '30Y-10Y', 'T+0', '±20%'
+            # Quote hyphenated / symbolic tokens like '30Y-10Y', 'T+0', '±20%', 'title:foo'
             inner = re.sub(r"[^A-Za-z0-9_]+", " ", tok).strip()
             if inner:
                 out_tokens.append(f'"{inner}"')
@@ -943,16 +974,37 @@ class ResearchKB:
         self,
         q: str,
         *,
-        limit: int = 10,
+        asset: str | None = None,
+        desk: str | None = None,
+        status: str | None = "active",
+        limit: int | None = 10,
     ) -> list[dict[str, Any]]:
         """Full-text CJK/English FTS5 search over asset dossiers (mechanics, traps, checklists)."""
         if not self._has_object("asset_dossiers") or not self._has_object("asset_dossiers_fts"):
             return []
-        fts_q = build_fts_query(q)
+        raw_q = str(q or "").strip()
+        if not raw_q:
+            rows = self.list_asset_dossiers(asset=asset, desk=desk, status=status)
+            return rows[: int(limit)] if (limit is not None and int(limit) > 0) else rows
+        fts_q = build_fts_query(raw_q)
         if not fts_q:
-            return self.list_asset_dossiers()
-        limit_sql = " LIMIT ?" if (limit is not None and int(limit) > 0) else ""
+            return []
+
+        where: list[str] = ["asset_dossiers_fts MATCH ?"]
         params: list[Any] = [fts_q]
+        if status:
+            where.append("d.status = ?")
+            params.append(status)
+        if asset:
+            norm_asset = normalize_dossier_key(asset)
+            where.append("(d.asset_id = ? OR d.dossier_id = ?)")
+            params.extend([norm_asset, str(asset).strip()])
+        if desk:
+            norm_desk = normalize_desk(desk) or str(desk).strip()
+            where.append("d.target_desks LIKE ?")
+            params.append(_json_array_like(norm_desk))
+
+        limit_sql = " LIMIT ?" if (limit is not None and int(limit) > 0) else ""
         if limit_sql:
             params.append(int(limit))
         sql = (
@@ -962,7 +1014,7 @@ class ResearchKB:
             "d.n_data_live, d.n_data_partial, d.n_data_missing_critical, "
             "bm25(asset_dossiers_fts) AS rank "
             "FROM asset_dossiers_fts JOIN asset_dossiers d ON d.dossier_id = asset_dossiers_fts.dossier_id "
-            "WHERE asset_dossiers_fts MATCH ? "
+            f"WHERE {' AND '.join(where)} "
             f"ORDER BY rank ASC, d.asset_id ASC{limit_sql}"
         )
         out: list[dict[str, Any]] = []
@@ -1021,8 +1073,9 @@ class ResearchKB:
         checklist = list(dossier.get("design_checklist") or [])
         data_contract = list(dossier.get("mandatory_data_contract") or [])
 
-        addressed = {str(x).strip() for x in (addressed_check_ids or ()) if str(x).strip()}
-        supplied_fields = {str(x).strip() for x in (available_data_fields or ()) if str(x).strip()}
+        addressed = _normalize_id_iterable(addressed_check_ids)
+        supplied_fields = _normalize_id_iterable(available_data_fields)
+        ver = self.version_info()
 
         valid_check_ids = {str(c["check_id"]) for c in checklist}
         valid_field_ids = {str(f["field_id"]) for f in data_contract}
@@ -1119,6 +1172,8 @@ class ResearchKB:
             "title_zh": dossier["title_zh"],
             "version": dossier["version"],
             "last_verified_date": dossier["last_verified_date"],
+            "catalog_revision": ver.get("catalog_revision", ""),
+            "dossiers_fingerprint": ver.get("dossiers_fingerprint", ""),
             "strict": strict,
             "use_local_data_status": use_local_data_status,
             "passed": passed,

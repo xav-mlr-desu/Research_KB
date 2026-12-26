@@ -11,6 +11,7 @@ from .dossier_schema import (
     PRICING_ANCHOR_ORDERS,
     REQUIRED_DOSSIER_FIELDS,
     REQUIRED_DOSSIER_SECTIONS,
+    compute_dossiers_fingerprint,
     parse_dossier_markdown,
     validate_dossier_record,
 )
@@ -66,6 +67,7 @@ __all__ = [
     "PRICING_ANCHOR_ORDERS",
     "REQUIRED_DOSSIER_FIELDS",
     "REQUIRED_DOSSIER_SECTIONS",
+    "compute_dossiers_fingerprint",
     "parse_dossier_markdown",
     "validate_dossier_record",
     "ECONOMIC_L1",
